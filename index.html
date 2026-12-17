@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spyfall Night</title>
+<title>Game Night</title>
 <style>
 body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#14161f;color:#eef}
 main{max-width:460px;margin:auto;padding:16px}
@@ -19,14 +19,25 @@ button{margin-top:10px;cursor:pointer}
 #list .off{opacity:.3;text-decoration:line-through}
 #talk{background:#2b3a67;border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}
 #question{font-size:21px;font-weight:700;margin:8px 0}
+.ends{display:flex;justify-content:space-between;gap:16px}
+.ends b:last-child{text-align:right}
+#track{position:relative;height:26px;margin:10px 14px 0;background:#222636;border-radius:6px;overflow:hidden}
+#target{position:absolute;top:0;bottom:0;width:8%;transform:translateX(-50%);background:#f5c542}
+#dial{padding:0;accent-color:#e5484d}
+#score{text-align:center;font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>🕵️ Spyfall Night</h1>
+<h1>🎲 Game Night</h1>
 
 <section id="setup">
+  <label for="mode">Game</label>
+  <select id="mode">
+    <option value="s">Spyfall</option>
+    <option value="w">Wavelength</option>
+  </select>
   <label for="code">Game code (everyone uses the same one)</label>
   <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off">
   <label for="n">Number of players</label>
@@ -42,7 +53,8 @@ button{margin-top:10px;cursor:pointer}
   </select>
   <button id="share">Copy invite link</button>
   <button id="start" class="go">Join game</button>
-  <p>No spy card shows the location. Take turns asking each other questions. The spy tries to work out where you are; everyone else tries to work out who the spy is.</p>
+  <p id="rules-s">No spy card shows the location. Take turns asking each other questions. The spy tries to work out where you are; everyone else tries to work out who the spy is.</p>
+  <p id="rules-w" hidden>One player sees a secret target on a scale and gives one clue. Everyone else talks it over, sets the dial, then taps Reveal. Within 4 is 4 points, within 10 is 3, within 16 is 2.</p>
 </section>
 
 <section id="game" hidden>
@@ -52,14 +64,26 @@ button{margin-top:10px;cursor:pointer}
     <p id="question"></p>
     <small id="who"></small>
   </div>
+  <div id="wave" hidden>
+    <p id="giver"></p>
+    <div class="ends"><b id="lo"></b><b id="hi"></b></div>
+    <div id="track"><div id="target" hidden></div></div>
+    <input id="dial" type="range" min="0" max="100">
+    <button id="peek"></button>
+    <p id="score"></p>
+  </div>
+  <div id="spyui">
   <button id="card"></button>
   <p id="first"></p>
   <div id="time">8:00</div>
   <button id="timer">Start / pause timer</button>
+  </div>
   <button id="next" class="go">Next round (everyone taps)</button>
   <button id="back">Change code or players</button>
+  <div id="places">
   <p>Possible locations (tap to cross off):</p>
   <div id="list"></div>
+  </div>
 </section>
 </main>
 <script>
@@ -77,6 +101,48 @@ Recycling Center|Restaurant|Retirement Home|Rock Concert|Rodeo|Safari|Sawmill|Sc
 Space Station|Submarine|Subway|Supermarket Parking Lot|Tattoo Parlor|Theater Stage|Thrift Store|Toy Store|Train|TV Game Show
 Vineyard|Volcano|Water Park|Wedding|Wild West Saloon|Winery Cellar|Yacht|Yoga Retreat|Zoo|Courthouse Lobby`
 .split(/[|\n]/);
+
+// Wavelength spectrums: left end | right end
+const SPECTRA = `Cold|Hot
+Terrible pizza topping|Amazing pizza topping
+Useless superpower|Great superpower
+Bad first date|Great first date
+Underrated|Overrated
+Not a sandwich|Definitely a sandwich
+Smells bad|Smells great
+Easy to spell|Hard to spell
+Quiet|Loud
+Cheap|Expensive
+Worst chore|Least bad chore
+Forgettable movie|Unforgettable movie
+Normal pet|Weird pet
+Healthy|Unhealthy
+Boring job|Exciting job
+Socially acceptable|Socially unacceptable
+Round animal|Pointy animal
+Bad gift|Perfect gift
+Scary|Not scary at all
+Guilty pleasure|Openly proud of it
+Old-fashioned|Futuristic
+Soft|Hard
+Waste of time|Time well spent
+Bad habit|Good habit
+Would not survive it|Would easily survive it
+Villain|Hero
+Trashy|Classy
+Useless in an emergency|Vital in an emergency
+Small talk|Deep talk
+Unsexy animal|Weirdly attractive animal
+Low effort|High effort
+Snack|Full meal
+Flop karaoke song|Crowd-pleasing karaoke song
+Relaxing|Stressful
+Common|Rare
+Bad movie, good to watch|Good movie, hard to watch
+Acceptable at 8 a.m.|Only acceptable at 2 a.m.
+Kid thing|Adult thing
+Messy food|Tidy food
+Dad joke|Actually funny`.split('\n');
 
 const CARDS = `What is a small thing that made you happy this week?
 What is your most useless talent?
@@ -127,7 +193,32 @@ What is your unpopular snack opinion?
 What would you bring to a desert island besides survival gear?
 Which decade would you visit, and what would you wear?
 What is a lesson you learned the hard way?
-What is one thing this group should do together soon?`.split('\n');
+What is one thing this group should do together soon?
+What would you be arrested for, according to your friends?
+Which kitchen appliance best describes your personality?
+What is the worst pickup line you have heard or used?
+If animals could talk, which would be the rudest?
+What is the dumbest way you have ever hurt yourself?
+Do your best impression of someone ordering coffee on their worst day.
+Who here would survive a zombie apocalypse the shortest, and why?
+What is the most ridiculous thing you have cried about?
+If you had to be in a commercial, what are you selling?
+What did you confidently say that turned out to be very wrong?
+What would your villain origin story be?
+Which of your texts would be worst to read aloud at your funeral?
+What is the weirdest thing in your search history that you can explain?
+If your pet or houseplant could report on you, what would it say?
+What is your most dramatic overreaction?
+Who here would get kicked off a reality show first, and for what?
+What is the worst thing you have ever cooked?
+Invent a new holiday. What is it, and how do we suffer through it?
+What would the title of your autobiography be, if it were honest?
+What is a lie you told that got way too big?
+If you had to fight one animal to keep your job, which would you pick?
+Sell the person to your right as if they were a used car.
+What is your most embarrassing autocorrect or wrong-number text?
+Which fashion choice of yours should be illegal?
+What is the pettiest grudge you are still holding?`.split('\n');
 
 // Same code + player count + round gives the same deal on every phone.
 function rng(text){
@@ -159,6 +250,13 @@ function deal(code, n, round){
   return {location: deck[(round - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
 }
 
+function wave(code, n, round){
+  const deck = shuffled(SPECTRA, code + '|wave');
+  const [lo, hi] = deck[(round - 1) % deck.length].split('|');
+  return {lo, hi, target: Math.floor(rng(code + '|target|' + round)() * 101), giver: (round - 1) % n + 1};
+}
+function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
+
 const $ = id => document.getElementById(id);
 let round = 1, shown = false, left = 480, tick = null;
 
@@ -173,6 +271,9 @@ const q = new URLSearchParams(location.search);
 $('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
 $('n').value = q.get('n') || 8;
 $('every').value = ['0','1','2','3'].includes(q.get('k')) ? q.get('k') : '2';
+$('mode').value = q.get('g') === 'w' ? 'w' : 's';
+$('mode').onchange = modeRules;
+modeRules();
 seats();
 $('n').onchange = seats;
 
@@ -183,10 +284,27 @@ function card(){
   $('card').textContent = !shown ? 'Tap to see your card'
     : d.spy === +$('seat').value ? 'You are the SPY 🕵️' : '📍 ' + d.location;
 }
+function isWave(){ return $('mode').value === 'w'; }
+let total = 0, revealed = false;
+function waveView(){
+  const w = wave(code(), +$('n').value, round), mine = w.giver === +$('seat').value;
+  $('lo').textContent = '← ' + w.lo; $('hi').textContent = w.hi + ' →';
+  $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `Player ${w.giver} gives the clue.`;
+  $('target').style.left = w.target + '%';
+  $('target').hidden = !(mine ? shown : revealed);
+  $('dial').hidden = mine;
+  $('dial').disabled = revealed;
+  $('peek').textContent = mine ? (shown ? 'Hide target' : 'Show my secret target') : 'Reveal target';
+  $('peek').disabled = !mine && revealed;
+  const pts = points(Math.abs(w.target - $('dial').value));
+  $('score').textContent = !mine && revealed ? `${pts} points · total on this phone: ${total}` : '';
+}
+function modeRules(){ $('rules-s').hidden = isWave(); $('rules-w').hidden = !isWave(); }
 function stop(){ clearInterval(tick); tick = null; }
 function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0'); }
 function newRound(){
-  stop(); left = 480; clock(); shown = false;
+  stop(); left = 480; clock(); shown = false; revealed = false; $('dial').value = 50;
+  $('wave').hidden = !isWave(); $('spyui').hidden = $('places').hidden = isWave();
   $('info').textContent = `Code ${code()} · Round ${round} · You are Player ${$('seat').value}`;
   $('first').textContent = `Player ${deal(code(), +$('n').value, round).first} asks the first question.`;
   const t = talk(code(), +$('n').value, round, +$('every').value);
@@ -201,16 +319,22 @@ function newRound(){
     b.onclick = () => b.classList.toggle('off');
     return b;
   }));
-  card();
+  if (isWave()) waveView(); else card();
 }
 
+$('peek').onclick = () => {
+  const w = wave(code(), +$('n').value, round);
+  if (w.giver === +$('seat').value) shown = !shown;
+  else { revealed = true; total += points(Math.abs(w.target - $('dial').value)); }
+  waveView();
+};
 $('share').onclick = () => {
-  const url = `${location.origin}${location.pathname}?c=${code()}&n=${$('n').value}&k=${$('every').value}`;
+  const url = `${location.origin}${location.pathname}?c=${code()}&n=${$('n').value}&k=${$('every').value}&g=${$('mode').value}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
 $('start').onclick = () => {
   if (!code()) return $('code').focus();
-  round = 1; $('setup').hidden = true; $('game').hidden = false; newRound();
+  round = 1; total = 0; $('setup').hidden = true; $('game').hidden = false; newRound();
 };
 $('card').onclick = () => { shown = !shown; card(); };
 $('next').onclick = () => { if (confirm('Start the next round?')) { round++; newRound(); scrollTo(0,0); } };
