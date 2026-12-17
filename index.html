@@ -25,6 +25,9 @@ button{margin-top:10px;cursor:pointer}
 #target{position:absolute;top:0;bottom:0;width:8%;transform:translateX(-50%);background:#f5c542}
 #dial{padding:0;accent-color:#e5484d}
 #score{text-align:center;font-weight:700}
+#who-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#who-list label{margin:0;display:flex;gap:8px;align-items:center}
+#who-list input{width:20px;height:20px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,9 +43,9 @@ button{margin-top:10px;cursor:pointer}
   </select>
   <label for="code">Game code (everyone uses the same one)</label>
   <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off">
-  <label for="n">Number of players</label>
-  <select id="n"></select>
-  <label for="seat">Your player number (everyone picks a different one)</label>
+  <label>Who's playing?</label>
+  <div id="who-list"></div>
+  <label for="seat">Who are you?</label>
   <select id="seat"></select>
   <label for="every">Conversation cards (everyone picks the same)</label>
   <select id="every">
@@ -260,36 +263,47 @@ function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 const $ = id => document.getElementById(id);
 let round = 1, shown = false, left = 480, tick = null;
 
-for (let i = 3; i <= 12; i++) $('n').add(new Option(i, i));
+// Curtis and Laura always play. Keep this order: invite links depend on it.
+const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam'];
+const boxes = NAMES.map((name, i) => {
+  const label = document.createElement('label'), box = document.createElement('input');
+  box.type = 'checkbox'; box.value = name; box.checked = i < 4; box.disabled = i < 2;
+  box.onchange = seats;
+  label.append(box, name);
+  $('who-list').append(label);
+  return box;
+});
+const players = () => boxes.filter(b => b.checked).map(b => b.value);
+const nameOf = seat => players()[seat - 1];
+const mask = () => boxes.map(b => b.checked ? 1 : 0).join('');
 function seats(){
-  const keep = $('seat').value;
+  const keep = $('seat').selectedOptions[0]?.text;
   $('seat').length = 0;
-  for (let i = 1; i <= +$('n').value; i++) $('seat').add(new Option('Player ' + i, i));
-  if (keep && +keep <= +$('n').value) $('seat').value = keep;
+  players().forEach((name, i) => $('seat').add(new Option(name, i + 1, false, name === keep)));
 }
 const q = new URLSearchParams(location.search);
 $('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
-$('n').value = q.get('n') || 8;
+const invited = q.get('p') || '';
+if (/^[01]{7}$/.test(invited)) boxes.forEach((b, i) => b.checked = i < 2 || invited[i] === '1');
 $('every').value = ['0','1','2','3'].includes(q.get('k')) ? q.get('k') : '2';
 $('mode').value = q.get('g') === 'w' ? 'w' : 's';
 $('mode').onchange = modeRules;
 modeRules();
 seats();
-$('n').onchange = seats;
 
 const code = () => $('code').value.trim().toUpperCase();
 
 function card(){
-  const d = deal(code(), +$('n').value, round);
+  const d = deal(code(), players().length, round);
   $('card').textContent = !shown ? 'Tap to see your card'
     : d.spy === +$('seat').value ? 'You are the SPY 🕵️' : '📍 ' + d.location;
 }
 function isWave(){ return $('mode').value === 'w'; }
 let total = 0, revealed = false;
 function waveView(){
-  const w = wave(code(), +$('n').value, round), mine = w.giver === +$('seat').value;
+  const w = wave(code(), players().length, round), mine = w.giver === +$('seat').value;
   $('lo').textContent = '← ' + w.lo; $('hi').textContent = w.hi + ' →';
-  $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `Player ${w.giver} gives the clue.`;
+  $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `${nameOf(w.giver)} gives the clue.`;
   $('target').style.left = w.target + '%';
   $('target').hidden = !(mine ? shown : revealed);
   $('dial').hidden = mine;
@@ -305,13 +319,13 @@ function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(lef
 function newRound(){
   stop(); left = 480; clock(); shown = false; revealed = false; $('dial').value = 50;
   $('wave').hidden = !isWave(); $('spyui').hidden = $('places').hidden = isWave();
-  $('info').textContent = `Code ${code()} · Round ${round} · You are Player ${$('seat').value}`;
-  $('first').textContent = `Player ${deal(code(), +$('n').value, round).first} asks the first question.`;
-  const t = talk(code(), +$('n').value, round, +$('every').value);
+  $('info').textContent = `Code ${code()} · Round ${round} · You are ${nameOf(+$('seat').value)} · Playing: ${players().join(', ')}`;
+  $('first').textContent = `${nameOf(deal(code(), players().length, round).first)} asks the first question.`;
+  const t = talk(code(), players().length, round, +$('every').value);
   $('talk').hidden = !t;
   if (t) {
     $('question').textContent = t.question;
-    $('who').textContent = `Player ${t.who} answers first, then go around.`;
+    $('who').textContent = `${nameOf(t.who)} answers first, then go around.`;
   }
   $('list').replaceChildren(...[...LOCATIONS].sort().map(name => {
     const b = document.createElement('button');
@@ -323,17 +337,18 @@ function newRound(){
 }
 
 $('peek').onclick = () => {
-  const w = wave(code(), +$('n').value, round);
+  const w = wave(code(), players().length, round);
   if (w.giver === +$('seat').value) shown = !shown;
   else { revealed = true; total += points(Math.abs(w.target - $('dial').value)); }
   waveView();
 };
 $('share').onclick = () => {
-  const url = `${location.origin}${location.pathname}?c=${code()}&n=${$('n').value}&k=${$('every').value}&g=${$('mode').value}`;
+  const url = `${location.origin}${location.pathname}?c=${code()}&p=${mask()}&k=${$('every').value}&g=${$('mode').value}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
 $('start').onclick = () => {
   if (!code()) return $('code').focus();
+  if (players().length < 3) return alert('Pick at least one more player.');
   round = 1; total = 0; $('setup').hidden = true; $('game').hidden = false; newRound();
 };
 $('card').onclick = () => { shown = !shown; card(); };
