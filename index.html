@@ -215,12 +215,12 @@ iframe.clip{display:block}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
-<script src="trivia.js"></script>
-<script src="songs.js"></script>
-<script src="wyr.js"></script>
-<script src="cah.js"></script>
-<script src="likely.js"></script>
-<script src="chameleon.js"></script>
+<script src="trivia.js?v=2"></script>
+<script src="songs.js?v=2"></script>
+<script src="wyr.js?v=2"></script>
+<script src="cah.js?v=2"></script>
+<script src="likely.js?v=2"></script>
+<script src="chameleon.js?v=2"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -513,6 +513,8 @@ function wave(code, n, round, turn){
 }
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
+// Raise VERSION (and the ?v= on the scripts above) with every change, so old phones reload.
+const VERSION = 2;
 const BROKER = 'wss://broker.emqx.io:8084/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena'];
 const $ = id => document.getElementById(id);
@@ -537,6 +539,7 @@ function connect(){
   if (!room && host()) room = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
   if (!room) return alert("Enter the room code from Curtis's invite.");
   if (!window.mqtt) return alert('Could not load. Check your connection and refresh.');
+  sessionStorage.setItem('player', me);
   $('join').hidden = true;
   $('status').textContent = 'Connecting…';
   client = mqtt.connect(BROKER, {will: {topic: topic('here/' + me), payload: '', retain: true, qos: 1}});
@@ -551,12 +554,22 @@ function connect(){
     let value = null;
     try { value = JSON.parse(raw.toString()); } catch {}
     const [, , kind, who] = t.split('/');
-    if (kind === 'state') state = value;
+    if (kind === 'state') {
+      state = value;
+      if (value?.v > VERSION) return update(value.v);
+    }
     else if (kind === 'here' && NAMES.includes(who)) here[who] = !!value;
     else if (kind === 'answer' && NAMES.includes(who)) answers[who] = value;
     render();
   });
   render();
+}
+
+// Someone is on a newer copy of the game: fetch it and rejoin.
+function update(v){
+  if (+new URLSearchParams(location.search).get('v') >= v)
+    return $('status').textContent = 'A new version is on the way. Refresh in a few minutes.';
+  location.replace(`${location.pathname}?r=${room}&v=${v}`);
 }
 
 function question(){
@@ -868,7 +881,7 @@ function start(game){
   if (game === 'cham' && players.length < 3) return alert('Chameleon needs at least 3 players.');
   const turns = {...state?.turns, [game]: (state?.turns?.[game] || 0) + 1};
   const cah = game === 'cah' ? dealCah(players, state?.cah) : state?.cah || null;
-  send('state', {game, players, turns, turn: turns[game], cah, round: (state?.round || 0) + 1, revealed: false, guess: 50,
+  send('state', {v: VERSION, game, players, turns, turn: turns[game], cah, round: (state?.round || 0) + 1, revealed: false, guess: 50,
     total: state?.total || 0, crowns: state?.crowns || {}, wins: state?.wins || {}, scores: state?.scores || {}, songs: state?.songs || {}});
 }
 
@@ -882,6 +895,10 @@ function stop(){ clearInterval(tick); tick = null; }
 function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0'); }
 
 $('enter').onclick = connect;
+if (new URLSearchParams(location.search).has('v') && NAMES.includes(sessionStorage.getItem('player')) && $('room').value) {
+  $('name').value = sessionStorage.getItem('player');
+  addEventListener('load', connect);
+}
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => start(b.dataset.game));
 $('next').onclick = () => { if (confirm('Start the next round for everyone?')) start(state.game); };
 $('menu').onclick = () => save({game: null});
@@ -902,7 +919,7 @@ $('reveal').onclick = () => {
   save({revealed: true, scores});
 };
 $('share').onclick = () => {
-  const url = `${location.origin}${location.pathname}?r=${room}`;
+  const url = `${location.origin}${location.pathname}?r=${room}&v=${VERSION}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
 $('timer').onclick = () => {
