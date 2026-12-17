@@ -4,36 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Night</title>
+<meta name="theme-color" content="#0d0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-body{margin:0;font:17px/1.4 system-ui,sans-serif;background:#14161f;color:#eef}
-main{max-width:460px;margin:auto;padding:16px}
-h1{text-align:center;margin:8px 0 16px}
-label{display:block;margin:12px 0 4px}
-input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #454a63;background:#222636;color:#eef}
-button{margin-top:10px;cursor:pointer}
-.go{background:#e5484d;border-color:#e5484d;font-weight:600}
-#card{min-height:130px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:24px;font-weight:700}
-#time{font-size:44px;text-align:center;margin:12px 0 0;font-variant-numeric:tabular-nums}
-#list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
-#list button{margin:0;padding:8px;font-size:14px}
+:root{--bg:#0d0f1a;--panel:#171a2b;--line:#2a2e45;--text:#f4f5fb;--dim:#9aa0bd;--accent:#7c6cff;--accent2:#c15cff;--gold:#ffc857}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(120% 60% at 50% 0,#252150 0,var(--bg) 70%) fixed var(--bg)}
+main{max-width:460px;margin:auto;padding:20px 18px 40px}
+header{text-align:center;margin-bottom:20px}
+.logo{width:60px;height:60px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 10px 30px #7c6cff55}
+h1{margin:0;font-size:28px;letter-spacing:-.5px}
+h2{font-size:21px;line-height:1.35}
+header p,small,#roominfo,#info,#waiting{color:var(--dim)}
+#status{text-align:center;color:var(--gold);margin:0}
+#join,#spy,#wave,#trivia,#lyric{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 32px #0006}
+#lobby,#game{text-align:center}
+label{display:block;margin:4px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+input,select,button{font:inherit;width:100%;padding:14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:#20243a;color:var(--text)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{cursor:pointer;font-weight:600;transition:transform .08s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default}
+.go{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 20px #7c6cff40}
+.tile{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);padding:16px}
+.tile i{font-style:normal;font-size:28px}
+.tile small{display:block;font-weight:400;font-size:13px}
+#here{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px}
+.chip::before{content:"●";color:#3ddc97;margin-right:6px}
+#talk{background:#242047;border-color:#4b3fa0}
+#talk.solo{min-height:260px;font-size:22px;line-height:1.4}
+#card{min-height:160px;font-size:24px;background:linear-gradient(160deg,#2a2f52,#1b1e33)}
+#time{font-size:52px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+#list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#list button{margin:0;padding:9px;font-size:13px;font-weight:500}
 #list .off{opacity:.3;text-decoration:line-through}
-#talk{background:#2b3a67;border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}
-#question{font-size:21px;font-weight:700;margin:8px 0}
-.ends{display:flex;justify-content:space-between;gap:16px}
+.ends{display:flex;justify-content:space-between;gap:16px;text-align:left}
 .ends b:last-child{text-align:right}
-#track{position:relative;height:26px;margin:10px 14px 0;background:#222636;border-radius:6px;overflow:hidden}
-#target{position:absolute;top:0;bottom:0;width:8%;transform:translateX(-50%);background:#f5c542}
-#dial{padding:0;accent-color:#e5484d}
-#score{text-align:center;font-weight:700}
-#talk{width:100%}
-.opt.pick{border:2px solid #f5c542}
-.opt.right{background:#1f7a4d}
+#track{position:relative;height:34px;margin:12px 14px;background:linear-gradient(90deg,#3457d5,#8b5cf6,#e5484d);border-radius:99px;overflow:hidden}
+#target{position:absolute;top:0;bottom:0;width:8%;transform:translateX(-50%);background:var(--gold)}
+#dial{padding:0;accent-color:var(--accent)}
+.opt{text-align:left}
+.opt.pick{border:2px solid var(--gold)}
+.opt.right{background:#17734a;border-color:#3ddc97}
+#song{margin:8px 0 0;font-size:26px}
+#score,#board,#songboard{font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>🎲 Game Night</h1>
+<header><div class="logo">🎲</div><h1>Game Night</h1><p>Play together, on your own phones</p></header>
 <p id="status"></p>
 
 <section id="join">
@@ -50,9 +71,11 @@ button{margin-top:10px;cursor:pointer}
   <p id="here"></p>
   <div id="picker" hidden>
     <p>Pick a game to start for everyone:</p>
-    <button class="go" data-game="spy">Spyfall</button>
-    <button class="go" data-game="wave">Wavelength</button>
-    <button class="go" data-game="trivia">Trivia</button>
+    <button class="tile" data-game="spy"><i>🕵️</i><span>Spyfall<small>Find the spy. Two players: guess the place.</small></span></button>
+    <button class="tile" data-game="wave"><i>🎯</i><span>Wavelength<small>Read each other’s minds with one clue.</small></span></button>
+    <button class="tile" data-game="trivia"><i>🧠</i><span>Trivia<small>Pop culture, history, science, geography.</small></span></button>
+    <button class="tile" data-game="lyric"><i>🎤</i><span>Finish the Lyric<small>Sing it, stop, and see who can finish.</small></span></button>
+    <button class="tile" data-game="cards"><i>💬</i><span>Conversation Cards<small>Just talk. No scores, no winners.</small></span></button>
   </div>
   <p id="waiting">Waiting for Curtis to pick a game…</p>
 </section>
@@ -91,6 +114,14 @@ button{margin-top:10px;cursor:pointer}
       <button id="reveal">Reveal answer</button>
       <p id="board"></p>
     </div>
+
+    <div id="lyric">
+      <p id="singer"></p>
+      <h2 id="song"></h2>
+      <p id="artist"></p>
+      <div id="winners"></div>
+      <p id="songboard"></p>
+    </div>
   </div>
 
   <div id="host" hidden>
@@ -102,6 +133,7 @@ button{margin-top:10px;cursor:pointer}
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
 <script src="trivia.js"></script>
+<script src="songs.js"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -333,7 +365,11 @@ function render(){
   if (!playing) {
     $('roominfo').textContent = `Room ${room} · You are ${me}`;
     const names = NAMES.filter(n => here[n]);
-    $('here').textContent = 'In the room: ' + (names.join(', ') || '…');
+    $('here').replaceChildren(...names.map(name => {
+      const chip = document.createElement('span');
+      chip.className = 'chip'; chip.textContent = name;
+      return chip;
+    }));
     $('picker').hidden = !host();
     $('waiting').hidden = host();
     return;
@@ -349,14 +385,33 @@ function render(){
   $('info').textContent = `Room ${room} · Round ${round} · You are ${me}`;
   const t = talk(room, n, round);
   $('talk').textContent = talkShown ? `💬 ${t.question} (${players[t.who - 1]} answers first)` : '💬 Tap to reveal the conversation card';
+  $('talk').classList.toggle('solo', game === 'cards');
   $('sitout').hidden = seat >= 0;
   $('play').hidden = seat < 0;
   $('host').hidden = !host();
-  for (const g of ['spy','wave','trivia']) $(g).hidden = g !== game;
+  for (const g of ['spy','wave','trivia','lyric']) $(g).hidden = g !== game;
   if (seat < 0) return;
   if (game === 'spy') spyView(seat);
   if (game === 'wave') waveView();
   if (game === 'trivia') triviaView();
+  if (game === 'lyric') lyricView();
+}
+
+function lyricView(){
+  const {round, players, revealed, winner, songs = {}} = state;
+  const [title, artist] = shuffled(SONGS, room + '|songs')[(round - 1) % SONGS.length];
+  const singer = players[(round - 1) % players.length], mine = singer === me;
+  $('singer').textContent = mine ? 'You sing! Sing a line, stop, and let them finish it.' : `${singer} is singing. Be first to finish the line.`;
+  $('song').textContent = mine || revealed ? title : '🎵 🎵 🎵';
+  $('artist').textContent = mine || revealed ? artist : '';
+  $('winners').replaceChildren(...(mine && !revealed ? [...players.filter(p => p !== me), 'Nobody'] : []).map(name => {
+    const b = document.createElement('button');
+    b.textContent = name === 'Nobody' ? 'Nobody got it' : `${name} got it`;
+    b.onclick = () => save({revealed: true, winner: name, songs: name === 'Nobody' ? songs : {...songs, [name]: (songs[name] || 0) + 1}});
+    return b;
+  }));
+  $('songboard').textContent = (revealed ? (winner === 'Nobody' ? 'Nobody got that one. ' : `${winner} got it! `) : '') +
+    'Scores: ' + players.map(p => `${p} ${songs[p] || 0}`).join(' · ');
 }
 
 function spyView(seat){
@@ -414,7 +469,7 @@ function start(game){
   const players = NAMES.filter(n => here[n]);
   if (players.length < 2) return alert('Wait for at least one more person to join.');
   send('state', {game, players, round: (state?.round || 0) + 1, revealed: false, guess: 50,
-    total: state?.total || 0, scores: state?.scores || {}});
+    total: state?.total || 0, scores: state?.scores || {}, songs: state?.songs || {}});
 }
 
 [...LOCATIONS].sort().forEach(name => {
