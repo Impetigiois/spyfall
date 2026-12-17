@@ -48,6 +48,7 @@ button:disabled{cursor:default}
 .opt.pick{border:2px solid var(--gold)}
 .opt.right{background:#17734a;border-color:#3ddc97}
 #song{margin:8px 0 0;font-size:26px}
+.btn{display:block;text-align:center;text-decoration:none;color:var(--text);padding:13px;margin-bottom:10px;border-radius:14px;border:1px solid var(--accent);font-weight:600}
 #score,#board,#songboard{font-weight:700}
 [hidden]{display:none!important}
 </style>
@@ -119,6 +120,7 @@ button:disabled{cursor:default}
       <p id="singer"></p>
       <h2 id="song"></h2>
       <p id="artist"></p>
+      <p id="help"><a id="lyrics" class="btn" target="_blank" rel="noopener">📖 Look up the words</a><a id="listen" class="btn" target="_blank" rel="noopener">▶️ Hear the song</a></p>
       <div id="winners"></div>
       <p id="songboard"></p>
     </div>
@@ -399,11 +401,15 @@ function render(){
 
 function lyricView(){
   const {round, players, revealed, winner, songs = {}} = state;
-  const [title, artist] = shuffled(SONGS, room + '|songs')[(round - 1) % SONGS.length];
+  const [title, artist, year, genre] = shuffled(SONGS, room + '|songs')[(round - 1) % SONGS.length];
   const singer = players[(round - 1) % players.length], mine = singer === me;
   $('singer').textContent = mine ? 'You sing! Sing a line, stop, and let them finish it.' : `${singer} is singing. Be first to finish the line.`;
   $('song').textContent = mine || revealed ? title : '🎵 🎵 🎵';
-  $('artist').textContent = mine || revealed ? artist : '';
+  $('artist').textContent = mine || revealed ? `${artist} · ${year} · ${genre}` : `Hint: ${genre}, ${year.slice(0, 3)}0s`;
+  const query = encodeURIComponent(`${title} ${artist}`);
+  $('lyrics').href = 'https://www.google.com/search?q=' + query + '%20lyrics';
+  $('listen').href = 'https://www.youtube.com/results?search_query=' + query;
+  $('help').hidden = !(mine || revealed);
   $('winners').replaceChildren(...(mine && !revealed ? [...players.filter(p => p !== me), 'Nobody'] : []).map(name => {
     const b = document.createElement('button');
     b.textContent = name === 'Nobody' ? 'Nobody got it' : `${name} got it`;
