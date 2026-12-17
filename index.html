@@ -17,6 +17,8 @@ button{margin-top:10px;cursor:pointer}
 #list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
 #list button{margin:0;padding:8px;font-size:14px}
 #list .off{opacity:.3;text-decoration:line-through}
+#talk{background:#2b3a67;border-radius:10px;padding:14px;text-align:center;margin-bottom:10px}
+#question{font-size:21px;font-weight:700;margin:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -31,6 +33,13 @@ button{margin-top:10px;cursor:pointer}
   <select id="n"></select>
   <label for="seat">Your player number (everyone picks a different one)</label>
   <select id="seat"></select>
+  <label for="every">Conversation cards (everyone picks the same)</label>
+  <select id="every">
+    <option value="0">Off</option>
+    <option value="1">Every round</option>
+    <option value="2" selected>Every 2 rounds</option>
+    <option value="3">Every 3 rounds</option>
+  </select>
   <button id="share">Copy invite link</button>
   <button id="start" class="go">Join game</button>
   <p>No spy card shows the location. Take turns asking each other questions. The spy tries to work out where you are; everyone else tries to work out who the spy is.</p>
@@ -38,6 +47,11 @@ button{margin-top:10px;cursor:pointer}
 
 <section id="game" hidden>
   <p id="info"></p>
+  <div id="talk" hidden>
+    <small>💬 Conversation card</small>
+    <p id="question"></p>
+    <small id="who"></small>
+  </div>
   <button id="card"></button>
   <p id="first"></p>
   <div id="time">8:00</div>
@@ -64,6 +78,57 @@ Space Station|Submarine|Subway|Supermarket Parking Lot|Tattoo Parlor|Theater Sta
 Vineyard|Volcano|Water Park|Wedding|Wild West Saloon|Winery Cellar|Yacht|Yoga Retreat|Zoo|Courthouse Lobby`
 .split(/[|\n]/);
 
+const CARDS = `What is a small thing that made you happy this week?
+What is your most useless talent?
+What food could you eat every day and never get tired of?
+What was your first job, and what did it teach you?
+What is the best trip you have ever taken?
+If you could master one skill overnight, what would it be?
+What movie can you watch again and again?
+What did you want to be when you were ten?
+What is the worst haircut you have ever had?
+Which song gets you singing in the car?
+What is a purchase under $50 that was totally worth it?
+If you won a free week off, how would you spend it?
+What is the strangest food you have tried?
+Who was your favorite teacher, and why?
+What is a hill you will die on, however silly?
+What is your go-to comfort meal?
+What is something you are looking forward to?
+What is the most embarrassing phase you went through?
+If your life had a theme song, what would it be?
+What is the best advice you have ever received?
+What would you name a boat?
+What is a hobby you would try if you knew you'd be good at it?
+What was your favorite childhood game?
+Which fictional world would you visit for a day?
+What is the kindest thing a stranger has done for you?
+What is your most irrational fear?
+How did you meet someone in this group? Tell the story.
+What is one thing you admire about the person to your left?
+What is a memory with this group that still makes you laugh?
+What would your warning label say?
+If you opened a restaurant, what would you serve?
+What is something you changed your mind about?
+What is the best gift you have ever received?
+What would you do on your perfect Saturday?
+Which chore do you secretly enjoy?
+What is a goal you have for the next year?
+If you could have dinner with anyone, who would it be?
+What is the funniest thing you believed as a kid?
+What is your signature dance move? Demonstrate it.
+What is something you are proud of but rarely mention?
+Which animal would you be, and would your friends agree?
+What is the longest you have gone without sleep, and why?
+What is a tradition you love or want to start?
+If you moved tomorrow, where would you go?
+What is the last thing that made you laugh until it hurt?
+What is your unpopular snack opinion?
+What would you bring to a desert island besides survival gear?
+Which decade would you visit, and what would you wear?
+What is a lesson you learned the hard way?
+What is one thing this group should do together soon?`.split('\n');
+
 // Same code + player count + round gives the same deal on every phone.
 function rng(text){
   let a = 2166136261;
@@ -75,12 +140,21 @@ function rng(text){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-function deal(code, n, round){
-  const deck = [...LOCATIONS], shuffle = rng(code);
+function shuffled(list, seed){
+  const deck = [...list], shuffle = rng(seed);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(shuffle() * (i + 1));
     [deck[i], deck[j]] = [deck[j], deck[i]];
   }
+  return deck;
+}
+function talk(code, n, round, every){
+  if (!every || round % every) return null;
+  const deck = shuffled(CARDS, code + '|talk');
+  return {question: deck[(round / every - 1) % deck.length], who: 1 + Math.floor(rng(code + '|who|' + round)() * n)};
+}
+function deal(code, n, round){
+  const deck = shuffled(LOCATIONS, code);
   const r = rng(code + '|' + n + '|' + round);
   return {location: deck[(round - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
 }
@@ -98,6 +172,7 @@ function seats(){
 const q = new URLSearchParams(location.search);
 $('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
 $('n').value = q.get('n') || 8;
+$('every').value = ['0','1','2','3'].includes(q.get('k')) ? q.get('k') : '2';
 seats();
 $('n').onchange = seats;
 
@@ -114,6 +189,12 @@ function newRound(){
   stop(); left = 480; clock(); shown = false;
   $('info').textContent = `Code ${code()} · Round ${round} · You are Player ${$('seat').value}`;
   $('first').textContent = `Player ${deal(code(), +$('n').value, round).first} asks the first question.`;
+  const t = talk(code(), +$('n').value, round, +$('every').value);
+  $('talk').hidden = !t;
+  if (t) {
+    $('question').textContent = t.question;
+    $('who').textContent = `Player ${t.who} answers first, then go around.`;
+  }
   $('list').replaceChildren(...[...LOCATIONS].sort().map(name => {
     const b = document.createElement('button');
     b.textContent = name;
@@ -124,7 +205,7 @@ function newRound(){
 }
 
 $('share').onclick = () => {
-  const url = `${location.origin}${location.pathname}?c=${code()}&n=${$('n').value}`;
+  const url = `${location.origin}${location.pathname}?c=${code()}&n=${$('n').value}&k=${$('every').value}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
 $('start').onclick = () => {
