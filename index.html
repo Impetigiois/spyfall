@@ -99,7 +99,7 @@ iframe.clip{display:block}
     <p>Pick a game to start for everyone:</p>
     <button class="tile" data-game="spy"><i>🕵️</i><span>Spyfall<small>Find the spy. Two players: guess the place.</small></span></button>
     <button class="tile" data-game="wave"><i>🎯</i><span>Wavelength<small>Read each other’s minds with one clue.</small></span></button>
-    <button class="tile" data-game="trivia"><i>🧠</i><span>Trivia<small>Pop culture, history, science, geography.</small></span></button>
+    <button class="tile" data-game="trivia"><i>🧠</i><span>Trivia<small>Pop culture, history, science, movie quotes.</small></span></button>
     <button class="tile" data-game="lyric"><i>🎤</i><span>Finish the Lyric<small>Sing it, stop, and see who can finish.</small></span></button>
     <button class="tile" data-game="wyr"><i>🤔</i><span>Would You Rather<small>Pick a side, then defend it.</small></span></button>
     <button class="tile" data-game="cah"><i>🃏</i><span>Fill the Blank<small>Grown-up cards, childhood damage. Judge picks.</small></span></button>
@@ -140,6 +140,8 @@ iframe.clip{display:block}
       <p id="cat"></p>
       <h2 id="q"></h2>
       <div id="opts"></div>
+      <h2 id="q2"></h2>
+      <div id="opts2"></div>
       <p id="answered"></p>
       <button id="reveal">Reveal answer</button>
       <p id="board"></p>
@@ -215,12 +217,13 @@ iframe.clip{display:block}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
-<script src="trivia.js?v=2"></script>
-<script src="songs.js?v=2"></script>
-<script src="wyr.js?v=2"></script>
-<script src="cah.js?v=2"></script>
-<script src="likely.js?v=2"></script>
-<script src="chameleon.js?v=2"></script>
+<script src="trivia.js?v=3"></script>
+<script src="songs.js?v=3"></script>
+<script src="wyr.js?v=3"></script>
+<script src="cah.js?v=3"></script>
+<script src="likely.js?v=3"></script>
+<script src="chameleon.js?v=3"></script>
+<script src="quotes.js?v=3"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -514,7 +517,7 @@ function wave(code, n, round, turn){
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
 // Raise VERSION (and the ?v= on the scripts above) with every change, so old phones reload.
-const VERSION = 2;
+const VERSION = 3;
 const BROKER = 'wss://broker.emqx.io:8084/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena'];
 const $ = id => document.getElementById(id);
@@ -572,8 +575,18 @@ function update(v){
   location.replace(`${location.pathname}?r=${room}&v=${v}`);
 }
 
+// Every other trivia question is a two-part movie quote.
+const isQuote = () => state.turn % 2 === 0;
+function quote(){
+  const deck = shuffled(QUOTES, room + '|quotes'), x = deck[(state.turn / 2 - 1) % deck.length];
+  const label = m => `${m.who}, ${m.movie}`;
+  const others = shuffled(QUOTES.filter(m => m.movie !== x.movie), room + '|who|' + state.round);
+  const wrong = [...new Map(others.map(m => [m.movie, label(m)])).values()].slice(0, 3);
+  return {...x, right: label(x), ends: shuffled([x.end, ...x.wrong], room + '|ends|' + state.round),
+    whos: shuffled([label(x), ...wrong], room + '|whos|' + state.round)};
+}
 function question(){
-  const [cat, q, right, ...wrong] = shuffled(TRIVIA, room + '|trivia')[(state.turn - 1) % TRIVIA.length];
+  const [cat, q, right, ...wrong] = shuffled(TRIVIA, room + '|trivia')[((state.turn - 1) / 2) % TRIVIA.length];
   return {cat, q, right, options: shuffled([right, ...wrong], room + '|opts|' + state.round)};
 }
 const answerOf = name => answers[name]?.round === state.round ? answers[name].pick : null;
@@ -855,7 +868,32 @@ function waveView(){
   $('score').textContent = revealed ? `${points(Math.abs(w.target - guess))} points · team total: ${total}` : '';
 }
 
+function quoteView(){
+  const {players, revealed, scores} = state, q = quote(), pick = answerOf(me) || {};
+  const choices = (box, options, part, right) => $(box).replaceChildren(...options.map(option => {
+    const b = document.createElement('button');
+    b.textContent = option;
+    b.className = 'opt' + (option === pick[part] ? ' pick' : '') + (revealed && option === right ? ' right' : '');
+    b.disabled = revealed;
+    b.onclick = () => send('answer/' + me, {round: state.round, pick: {...answerOf(me), [part]: option}});
+    return b;
+  }));
+  $('cat').textContent = 'Movie quote: one point for each part';
+  $('q').textContent = `Finish it: “${q.start} …”`;
+  choices('opts', q.ends, 'end', q.end);
+  $('q2').textContent = 'Who says it, and in which movie?';
+  choices('opts2', q.whos, 'who', q.right);
+  const points = p => (answerOf(p)?.end === q.end) + (answerOf(p)?.who === q.right);
+  $('answered').textContent = revealed
+    ? `${q.movie} (${q.year}). This round: ` + players.map(p => `${p} +${points(p)}`).join(' · ')
+    : `Finished both: ${players.filter(p => answerOf(p)?.end && answerOf(p)?.who).length} of ${players.length}`;
+  $('reveal').hidden = revealed || !host();
+  $('board').textContent = 'Scores: ' + players.map(p => `${p} ${scores[p] || 0}`).join(' · ');
+}
+
 function triviaView(){
+  $('q2').hidden = $('opts2').hidden = !isQuote();
+  if (isQuote()) return quoteView();
   const {players, revealed, scores} = state, q = question(), pick = answerOf(me);
   $('cat').textContent = q.cat === 'Pop' ? 'Pop culture' : q.cat;
   $('q').textContent = q.q;
@@ -914,8 +952,9 @@ $('peek').onclick = () => {
 };
 $('showvotes').onclick = () => save({revealed: true});
 $('reveal').onclick = () => {
-  const {right} = question(), scores = {...state.scores};
-  for (const p of state.players) if (answerOf(p) === right) scores[p] = (scores[p] || 0) + 1;
+  const scores = {...state.scores}, q = isQuote() ? quote() : question();
+  const points = pick => isQuote() ? (pick?.end === q.end) + (pick?.who === q.right) : +(pick === q.right);
+  for (const p of state.players) scores[p] = (scores[p] || 0) + points(answerOf(p));
   save({revealed: true, scores});
 };
 $('share').onclick = () => {
