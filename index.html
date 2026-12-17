@@ -274,7 +274,7 @@ function wave(code, n, round){
 }
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
-const BROKER = 'wss://broker.hivemq.com:8884/mqtt';
+const BROKER = 'wss://broker.emqx.io:8084/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam'];
 const $ = id => document.getElementById(id);
 let me, room, client, state = null, seen = '';
