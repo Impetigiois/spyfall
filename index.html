@@ -25,68 +25,83 @@ button{margin-top:10px;cursor:pointer}
 #target{position:absolute;top:0;bottom:0;width:8%;transform:translateX(-50%);background:#f5c542}
 #dial{padding:0;accent-color:#e5484d}
 #score{text-align:center;font-weight:700}
-#who-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#who-list label{margin:0;display:flex;gap:8px;align-items:center}
-#who-list input{width:20px;height:20px}
+#talk{width:100%}
+.opt.pick{border:2px solid #f5c542}
+.opt.right{background:#1f7a4d}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>🎲 Game Night</h1>
+<p id="status"></p>
 
-<section id="setup">
-  <label for="code">Game code (everyone uses the same one)</label>
-  <input id="code" maxlength="7" autocapitalize="characters" autocomplete="off">
-  <label>Who's playing?</label>
-  <div id="who-list"></div>
-  <label for="seat">Who are you?</label>
-  <select id="seat"></select>
-  <div id="modebox" hidden>
-    <label for="mode">Game (you choose for everyone)</label>
-    <select id="mode">
-      <option value="S">Spyfall</option>
-      <option value="W">Wavelength</option>
-    </select>
-  </div>
-  <p id="gamename"></p>
+<section id="join">
+  <label for="name">Who are you?</label>
+  <select id="name"></select>
+  <label for="room">Room code</label>
+  <input id="room" maxlength="6" autocapitalize="characters" autocomplete="off">
+  <button id="enter" class="go">Join room</button>
+</section>
+
+<section id="lobby" hidden>
+  <p id="roominfo"></p>
   <button id="share">Copy invite link</button>
-  <button id="start" class="go">Join game</button>
-  <p id="rules-s">No spy card shows the location. Take turns asking each other questions. The spy tries to work out where you are; everyone else tries to work out who the spy is.</p>
-  <p id="rules-2" hidden>With two players, each of you gets a different place. Take turns asking yes-or-no questions. The first to guess the other's place wins.</p>
-  <p id="rules-w" hidden>One player sees a secret target on a scale and gives one clue. Everyone else talks it over, sets the dial, then taps Reveal. Within 4 is 4 points, within 10 is 3, within 16 is 2.</p>
+  <p id="here"></p>
+  <div id="picker" hidden>
+    <p>Pick a game to start for everyone:</p>
+    <button class="go" data-game="spy">Spyfall</button>
+    <button class="go" data-game="wave">Wavelength</button>
+    <button class="go" data-game="trivia">Trivia</button>
+  </div>
+  <p id="waiting">Waiting for Curtis to pick a game…</p>
 </section>
 
 <section id="game" hidden>
   <p id="info"></p>
-  <div id="talk" hidden>
-    <small>💬 Conversation card</small>
-    <p id="question"></p>
-    <small id="who"></small>
+  <button id="talk"></button>
+  <p id="sitout" hidden>This game started before you joined. Ask Curtis to start a new one.</p>
+
+  <div id="play">
+    <div id="spy">
+      <p id="spyrules"></p>
+      <button id="card"></button>
+      <p id="first"></p>
+      <button id="theirs"></button>
+      <div id="time">8:00</div>
+      <button id="timer">Start / pause my timer</button>
+      <p>Possible places (tap to cross off):</p>
+      <div id="list"></div>
+    </div>
+
+    <div id="wave">
+      <p id="giver"></p>
+      <div class="ends"><b id="lo"></b><b id="hi"></b></div>
+      <div id="track"><div id="target"></div></div>
+      <input id="dial" type="range" min="0" max="100">
+      <button id="peek"></button>
+      <p id="score"></p>
+    </div>
+
+    <div id="trivia">
+      <p id="cat"></p>
+      <h2 id="q"></h2>
+      <div id="opts"></div>
+      <p id="answered"></p>
+      <button id="reveal">Reveal answer</button>
+      <p id="board"></p>
+    </div>
   </div>
-  <div id="wave" hidden>
-    <p id="giver"></p>
-    <div class="ends"><b id="lo"></b><b id="hi"></b></div>
-    <div id="track"><div id="target" hidden></div></div>
-    <input id="dial" type="range" min="0" max="100">
-    <button id="peek"></button>
-    <p id="score"></p>
-  </div>
-  <div id="spyui">
-  <button id="card"></button>
-  <p id="first"></p>
-  <button id="theirs" hidden></button>
-  <div id="time">8:00</div>
-  <button id="timer">Start / pause timer</button>
-  </div>
-  <button id="next" class="go">Next round (everyone taps)</button>
-  <button id="back">Change code or players</button>
-  <div id="places">
-  <p>Possible locations (tap to cross off):</p>
-  <div id="list"></div>
+
+  <div id="host" hidden>
+    <button id="next" class="go">Next round for everyone</button>
+    <button id="menu">Pick a different game</button>
   </div>
 </section>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
+<script src="trivia.js"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -103,7 +118,6 @@ Space Station|Submarine|Subway|Supermarket Parking Lot|Tattoo Parlor|Theater Sta
 Vineyard|Volcano|Water Park|Wedding|Wild West Saloon|Winery Cellar|Yacht|Yoga Retreat|Zoo|Courthouse Lobby`
 .split(/[|\n]/);
 
-// Wavelength spectrums: left end | right end
 const SPECTRA = `Cold|Hot
 Terrible pizza topping|Amazing pizza topping
 Useless superpower|Great superpower
@@ -221,7 +235,7 @@ What is your most embarrassing autocorrect or wrong-number text?
 Which fashion choice of yours should be illegal?
 What is the pettiest grudge you are still holding?`.split('\n');
 
-// Same code + player count + round gives the same deal on every phone.
+// Everyone in a room derives the same deal from the room code and round.
 function rng(text){
   let a = 2166136261;
   for (const c of text) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
@@ -249,7 +263,6 @@ function deal(code, n, round){
   const r = rng(code + '|' + n + '|' + round);
   return {location: deck[(round - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
 }
-
 function duel(code, round){
   const deck = shuffled(LOCATIONS, code), i = (round - 1) * 2;
   return [deck[i % deck.length], deck[(i + 1) % deck.length]];
@@ -261,124 +274,180 @@ function wave(code, n, round){
 }
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
-const $ = id => document.getElementById(id);
-let round = 1, shown = false, left = 480, tick = null;
-
-// Curtis and Laura always play. Keep this order: invite links depend on it.
+const BROKER = 'wss://broker.hivemq.com:8884/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam'];
-const boxes = NAMES.map((name, i) => {
-  const label = document.createElement('label'), box = document.createElement('input');
-  box.type = 'checkbox'; box.value = name; box.checked = i < 4; box.disabled = i < 2;
-  box.onchange = seats;
-  label.append(box, name);
-  $('who-list').append(label);
-  return box;
-});
-const players = () => boxes.filter(b => b.checked).map(b => b.value);
-const nameOf = seat => players()[seat - 1];
-const mask = () => boxes.map(b => b.checked ? 1 : 0).join('');
-function seats(){
-  const keep = $('seat').selectedOptions[0]?.text;
-  $('seat').length = 0;
-  $('seat').add(new Option('Choose your name', ''));
-  players().forEach((name, i) => $('seat').add(new Option(name, i + 1, false, name === keep)));
+const $ = id => document.getElementById(id);
+let me, room, client, state = null, seen = '';
+let here = {}, answers = {};
+let shown = false, talkShown = false, peeked = false, left = 480, tick = null;
+
+const host = () => me === 'Curtis';
+const topic = t => `gamenight-impetigiois/${room}/${t}`;
+const send = (t, value) => client.publish(topic(t), JSON.stringify(value), {retain: true, qos: 1});
+const save = changes => send('state', {...state, ...changes});
+
+NAMES.forEach(n => $('name').add(new Option(n, n)));
+$('name').add(new Option('Choose your name', '', true, true), 0);
+$('name').value = '';
+$('room').value = (new URLSearchParams(location.search).get('r') || '').toUpperCase();
+
+function connect(){
+  me = $('name').value;
+  if (!me) return alert('Choose your name first.');
+  room = $('room').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+  if (!room && host()) room = Array.from({length:4}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+  if (!room) return alert("Enter the room code from Curtis's invite.");
+  if (!window.mqtt) return alert('Could not load. Check your connection and refresh.');
+  $('join').hidden = true;
+  $('status').textContent = 'Connecting…';
+  client = mqtt.connect(BROKER, {will: {topic: topic('here/' + me), payload: '', retain: true, qos: 1}});
+  client.on('connect', () => {
+    $('status').textContent = '';
+    client.subscribe(topic('#'));
+    send('here/' + me, true);
+    render();
+  });
+  client.on('close', () => $('status').textContent = 'Reconnecting…');
+  client.on('message', (t, raw) => {
+    let value = null;
+    try { value = JSON.parse(raw.toString()); } catch {}
+    const [, , kind, who] = t.split('/');
+    if (kind === 'state') state = value;
+    else if (kind === 'here' && NAMES.includes(who)) here[who] = !!value;
+    else if (kind === 'answer' && NAMES.includes(who)) answers[who] = value;
+    render();
+  });
+  render();
 }
-const q = new URLSearchParams(location.search);
-$('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('') + '-S';
-const invited = q.get('p') || '';
-if (/^[01]{7}$/.test(invited)) boxes.forEach((b, i) => b.checked = i < 2 || invited[i] === '1');
-seats();
 
-const code = () => $('code').value.trim().toUpperCase();
+function question(){
+  const [cat, q, right, ...wrong] = shuffled(TRIVIA, room + '|trivia')[(state.round - 1) % TRIVIA.length];
+  return {cat, q, right, options: shuffled([right, ...wrong], room + '|opts|' + state.round)};
+}
+const answerOf = name => answers[name]?.round === state.round ? answers[name].pick : null;
 
-const isDuel = () => players().length === 2;
-let peeked = false;
-function card(){
-  $('theirs').hidden = !isDuel();
-  if (isDuel()) {
-    const places = duel(code(), round), me = +$('seat').value - 1;
-    $('card').textContent = shown ? '📍 Your place: ' + places[me] : 'Tap to see your place';
-    $('theirs').textContent = peeked ? `${nameOf(2 - me)}'s place: ${places[1 - me]}` : `Reveal ${nameOf(2 - me)}'s place (after guessing)`;
+function render(){
+  const playing = state && state.game;
+  $('lobby').hidden = !!playing;
+  $('game').hidden = !playing;
+  if (!playing) {
+    $('roominfo').textContent = `Room ${room} · You are ${me}`;
+    const names = NAMES.filter(n => here[n]);
+    $('here').textContent = 'In the room: ' + (names.join(', ') || '…');
+    $('picker').hidden = !host();
+    $('waiting').hidden = host();
     return;
   }
-  const d = deal(code(), players().length, round);
-  $('card').textContent = !shown ? 'Tap to see your card'
-    : d.spy === +$('seat').value ? 'You are the SPY 🕵️' : '📍 ' + d.location;
-}
-function isWave(){ return code().endsWith('-W'); }
-let total = 0, revealed = false;
-function waveView(){
-  const w = wave(code(), players().length, round), mine = w.giver === +$('seat').value;
-  $('lo').textContent = '← ' + w.lo; $('hi').textContent = w.hi + ' →';
-  $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `${nameOf(w.giver)} gives the clue.`;
-  $('target').style.left = w.target + '%';
-  $('target').hidden = !(mine ? shown : revealed);
-  $('dial').hidden = mine;
-  $('dial').disabled = revealed;
-  $('peek').textContent = mine ? (shown ? 'Hide target' : 'Show my secret target') : 'Reveal target';
-  $('peek').disabled = !mine && revealed;
-  const pts = points(Math.abs(w.target - $('dial').value));
-  $('score').textContent = !mine && revealed ? `${pts} points · total on this phone: ${total}` : '';
-}
-function setGame(){ $('code').value = code().replace(/-[SW]?$/, '') + '-' + $('mode').value; }
-function setupView(){
-  const curtis = nameOf(+$('seat').value) === 'Curtis';
-  $('modebox').hidden = !curtis;
-  $('mode').value = isWave() ? 'W' : 'S';
-  $('gamename').textContent = `Game: ${isWave() ? 'Wavelength' : isDuel() ? 'Guess the Place' : 'Spyfall'}`;
-  $('rules-w').hidden = !isWave();
-  $('rules-2').hidden = isWave() || !isDuel();
-  $('rules-s').hidden = isWave() || isDuel();
-}
-function stop(){ clearInterval(tick); tick = null; }
-function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0'); }
-function newRound(){
-  stop(); left = 480; clock(); shown = false; revealed = false; peeked = false; $('dial').value = 50;
-  $('wave').hidden = !isWave(); $('spyui').hidden = $('places').hidden = isWave();
-  $('info').textContent = `Code ${code()} · Round ${round} · You are ${nameOf(+$('seat').value)} · Playing: ${players().join(', ')}`;
-  $('first').textContent = isDuel() ? `${nameOf(deal(code(), 2, round).first)} asks the first question.` : `${nameOf(deal(code(), players().length, round).first)} asks the first question.`;
-  const t = talk(code(), players().length, round);
-  $('talk').hidden = false;
-  $('question').textContent = t.question;
-  $('who').textContent = `${nameOf(t.who)} answers first, then go around.`;
-  $('list').replaceChildren(...[...LOCATIONS].sort().map(name => {
-    const b = document.createElement('button');
-    b.textContent = name;
-    b.onclick = () => b.classList.toggle('off');
-    return b;
-  }));
-  if (isWave()) waveView(); else card();
+  const {game, round, players} = state, n = players.length, seat = players.indexOf(me);
+  const key = game + round;
+  if (key !== seen) {
+    seen = key; shown = talkShown = peeked = false; $('dial').value = 50;
+    stop(); left = 480; clock();
+    document.querySelectorAll('#list .off').forEach(b => b.classList.remove('off'));
+    scrollTo(0, 0);
+  }
+  $('info').textContent = `Room ${room} · Round ${round} · You are ${me}`;
+  const t = talk(room, n, round);
+  $('talk').textContent = talkShown ? `💬 ${t.question} (${players[t.who - 1]} answers first)` : '💬 Tap to reveal the conversation card';
+  $('sitout').hidden = seat >= 0;
+  $('play').hidden = seat < 0;
+  $('host').hidden = !host();
+  for (const g of ['spy','wave','trivia']) $(g).hidden = g !== game;
+  if (seat < 0) return;
+  if (game === 'spy') spyView(seat);
+  if (game === 'wave') waveView();
+  if (game === 'trivia') triviaView();
 }
 
+function spyView(seat){
+  const {round, players} = state, n = players.length, d = deal(room, n, round), two = n === 2;
+  $('spyrules').textContent = two
+    ? "Each of you has a different place. Ask yes-or-no questions. First to guess the other's place wins."
+    : 'Ask each other questions. Find the spy, or if you are the spy, work out the place.';
+  $('first').textContent = `${players[d.first - 1]} asks the first question.`;
+  $('theirs').hidden = !two;
+  if (two) {
+    const places = duel(room, round), other = players[1 - seat];
+    $('card').textContent = shown ? '📍 Your place: ' + places[seat] : 'Tap to see your place';
+    $('theirs').textContent = peeked ? `${other}'s place: ${places[1 - seat]}` : `Reveal ${other}'s place (after guessing)`;
+  } else {
+    $('card').textContent = !shown ? 'Tap to see your card' : d.spy === seat + 1 ? 'You are the SPY 🕵️' : '📍 ' + d.location;
+  }
+}
+
+function waveView(){
+  const {round, players, revealed, guess, total} = state;
+  const w = wave(room, players.length, round), giver = players[w.giver - 1], mine = giver === me;
+  $('lo').textContent = '← ' + w.lo; $('hi').textContent = w.hi + ' →';
+  $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `${giver} gives the clue.`;
+  $('target').style.left = w.target + '%';
+  $('target').hidden = !(revealed || (mine && shown));
+  if (revealed) $('dial').value = guess;
+  $('dial').hidden = mine && !revealed;
+  $('dial').disabled = revealed;
+  $('peek').hidden = revealed;
+  $('peek').textContent = mine ? (shown ? 'Hide target' : 'Show my secret target') : 'Lock in the guess and reveal';
+  $('score').textContent = revealed ? `${points(Math.abs(w.target - guess))} points · team total: ${total}` : '';
+}
+
+function triviaView(){
+  const {players, revealed, scores} = state, q = question(), pick = answerOf(me);
+  $('cat').textContent = q.cat === 'Pop' ? 'Pop culture' : q.cat;
+  $('q').textContent = q.q;
+  $('opts').replaceChildren(...q.options.map(option => {
+    const b = document.createElement('button');
+    b.textContent = option;
+    b.className = 'opt' + (option === pick ? ' pick' : '') + (revealed && option === q.right ? ' right' : '');
+    b.disabled = revealed;
+    b.onclick = () => send('answer/' + me, {round: state.round, pick: option});
+    return b;
+  }));
+  $('answered').textContent = revealed
+    ? 'Got it right: ' + (players.filter(p => answerOf(p) === q.right).join(', ') || 'nobody')
+    : `Answered: ${players.filter(answerOf).length} of ${players.length}`;
+  $('reveal').hidden = revealed || !host();
+  $('board').textContent = 'Scores: ' + players.map(p => `${p} ${scores[p] || 0}`).join(' · ');
+}
+
+// Only Curtis starts games and rounds.
+function start(game){
+  const players = NAMES.filter(n => here[n]);
+  if (players.length < 2) return alert('Wait for at least one more person to join.');
+  send('state', {game, players, round: (state?.round || 0) + 1, revealed: false, guess: 50,
+    total: state?.total || 0, scores: state?.scores || {}});
+}
+
+[...LOCATIONS].sort().forEach(name => {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = () => b.classList.toggle('off');
+  $('list').append(b);
+});
+function stop(){ clearInterval(tick); tick = null; }
+function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0'); }
+
+$('enter').onclick = connect;
+document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => start(b.dataset.game));
+$('next').onclick = () => { if (confirm('Start the next round for everyone?')) start(state.game); };
+$('menu').onclick = () => save({game: null});
+$('talk').onclick = () => { talkShown = !talkShown; render(); };
+$('card').onclick = () => { shown = !shown; render(); };
+$('theirs').onclick = () => { if (peeked || confirm('Reveal their place? Only after guessing.')) { peeked = true; render(); } };
 $('peek').onclick = () => {
-  const w = wave(code(), players().length, round);
-  if (w.giver === +$('seat').value) shown = !shown;
-  else { revealed = true; total += points(Math.abs(w.target - $('dial').value)); }
-  waveView();
+  const w = wave(room, state.players.length, state.round);
+  if (state.players[w.giver - 1] === me) { shown = !shown; return render(); }
+  const guess = +$('dial').value;
+  save({revealed: true, guess, total: state.total + points(Math.abs(w.target - guess))});
+};
+$('reveal').onclick = () => {
+  const {right} = question(), scores = {...state.scores};
+  for (const p of state.players) if (answerOf(p) === right) scores[p] = (scores[p] || 0) + 1;
+  save({revealed: true, scores});
 };
 $('share').onclick = () => {
-  if (nameOf(+$('seat').value) === 'Curtis') setGame();
-  const url = `${location.origin}${location.pathname}?c=${code()}&p=${mask()}`;
+  const url = `${location.origin}${location.pathname}?r=${room}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
-function ready(){
-  if (!$('seat').value) { alert('Choose your name first.'); return false; }
-  if (nameOf(+$('seat').value) === 'Curtis') setGame();
-  if (!/^.+-[SW]$/.test(code())) { alert('Enter the whole code, including the letter after the dash.'); return false; }
-  return true;
-}
-$('mode').onchange = () => { setGame(); setupView(); };
-$('seat').onchange = $('code').oninput = setupView;
-boxes.forEach(b => b.onchange = () => { seats(); setupView(); });
-setupView();
-$('start').onclick = () => {
-  if (!ready()) return;
-  round = 1; total = 0; $('setup').hidden = true; $('game').hidden = false; newRound();
-};
-$('theirs').onclick = () => { if (peeked || confirm('Reveal their place? Only after the round is over.')) { peeked = true; card(); } };
-$('card').onclick = () => { shown = !shown; card(); };
-$('next').onclick = () => { if (confirm('Start the next round?')) { round++; newRound(); scrollTo(0,0); } };
-$('back').onclick = () => { stop(); $('game').hidden = true; $('setup').hidden = false; setupView(); };
 $('timer').onclick = () => {
   if (tick) return stop();
   const end = Date.now() + left*1000;
