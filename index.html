@@ -36,27 +36,24 @@ button{margin-top:10px;cursor:pointer}
 <h1>🎲 Game Night</h1>
 
 <section id="setup">
-  <label for="mode">Game</label>
-  <select id="mode">
-    <option value="s">Spyfall</option>
-    <option value="w">Wavelength</option>
-  </select>
   <label for="code">Game code (everyone uses the same one)</label>
-  <input id="code" maxlength="8" autocapitalize="characters" autocomplete="off">
+  <input id="code" maxlength="7" autocapitalize="characters" autocomplete="off">
   <label>Who's playing?</label>
   <div id="who-list"></div>
   <label for="seat">Who are you?</label>
   <select id="seat"></select>
-  <label for="every">Conversation cards (everyone picks the same)</label>
-  <select id="every">
-    <option value="0">Off</option>
-    <option value="1">Every round</option>
-    <option value="2" selected>Every 2 rounds</option>
-    <option value="3">Every 3 rounds</option>
-  </select>
+  <div id="modebox" hidden>
+    <label for="mode">Game (you choose for everyone)</label>
+    <select id="mode">
+      <option value="S">Spyfall</option>
+      <option value="W">Wavelength</option>
+    </select>
+  </div>
+  <p id="gamename"></p>
   <button id="share">Copy invite link</button>
   <button id="start" class="go">Join game</button>
   <p id="rules-s">No spy card shows the location. Take turns asking each other questions. The spy tries to work out where you are; everyone else tries to work out who the spy is.</p>
+  <p id="rules-2" hidden>With two players, each of you gets a different place. Take turns asking yes-or-no questions. The first to guess the other's place wins.</p>
   <p id="rules-w" hidden>One player sees a secret target on a scale and gives one clue. Everyone else talks it over, sets the dial, then taps Reveal. Within 4 is 4 points, within 10 is 3, within 16 is 2.</p>
 </section>
 
@@ -78,6 +75,7 @@ button{margin-top:10px;cursor:pointer}
   <div id="spyui">
   <button id="card"></button>
   <p id="first"></p>
+  <button id="theirs" hidden></button>
   <div id="time">8:00</div>
   <button id="timer">Start / pause timer</button>
   </div>
@@ -242,10 +240,9 @@ function shuffled(list, seed){
   }
   return deck;
 }
-function talk(code, n, round, every){
-  if (!every || round % every) return null;
+function talk(code, n, round){
   const deck = shuffled(CARDS, code + '|talk');
-  return {question: deck[(round / every - 1) % deck.length], who: 1 + Math.floor(rng(code + '|who|' + round)() * n)};
+  return {question: deck[(round - 1) % deck.length], who: 1 + Math.floor(rng(code + '|who|' + round)() * n)};
 }
 function deal(code, n, round){
   const deck = shuffled(LOCATIONS, code);
@@ -253,6 +250,10 @@ function deal(code, n, round){
   return {location: deck[(round - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
 }
 
+function duel(code, round){
+  const deck = shuffled(LOCATIONS, code), i = (round - 1) * 2;
+  return [deck[i % deck.length], deck[(i + 1) % deck.length]];
+}
 function wave(code, n, round){
   const deck = shuffled(SPECTRA, code + '|wave');
   const [lo, hi] = deck[(round - 1) % deck.length].split('|');
@@ -279,26 +280,32 @@ const mask = () => boxes.map(b => b.checked ? 1 : 0).join('');
 function seats(){
   const keep = $('seat').selectedOptions[0]?.text;
   $('seat').length = 0;
+  $('seat').add(new Option('Choose your name', ''));
   players().forEach((name, i) => $('seat').add(new Option(name, i + 1, false, name === keep)));
 }
 const q = new URLSearchParams(location.search);
-$('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+$('code').value = q.get('c') || Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('') + '-S';
 const invited = q.get('p') || '';
 if (/^[01]{7}$/.test(invited)) boxes.forEach((b, i) => b.checked = i < 2 || invited[i] === '1');
-$('every').value = ['0','1','2','3'].includes(q.get('k')) ? q.get('k') : '2';
-$('mode').value = q.get('g') === 'w' ? 'w' : 's';
-$('mode').onchange = modeRules;
-modeRules();
 seats();
 
 const code = () => $('code').value.trim().toUpperCase();
 
+const isDuel = () => players().length === 2;
+let peeked = false;
 function card(){
+  $('theirs').hidden = !isDuel();
+  if (isDuel()) {
+    const places = duel(code(), round), me = +$('seat').value - 1;
+    $('card').textContent = shown ? '📍 Your place: ' + places[me] : 'Tap to see your place';
+    $('theirs').textContent = peeked ? `${nameOf(2 - me)}'s place: ${places[1 - me]}` : `Reveal ${nameOf(2 - me)}'s place (after guessing)`;
+    return;
+  }
   const d = deal(code(), players().length, round);
   $('card').textContent = !shown ? 'Tap to see your card'
     : d.spy === +$('seat').value ? 'You are the SPY 🕵️' : '📍 ' + d.location;
 }
-function isWave(){ return $('mode').value === 'w'; }
+function isWave(){ return code().endsWith('-W'); }
 let total = 0, revealed = false;
 function waveView(){
   const w = wave(code(), players().length, round), mine = w.giver === +$('seat').value;
@@ -313,20 +320,27 @@ function waveView(){
   const pts = points(Math.abs(w.target - $('dial').value));
   $('score').textContent = !mine && revealed ? `${pts} points · total on this phone: ${total}` : '';
 }
-function modeRules(){ $('rules-s').hidden = isWave(); $('rules-w').hidden = !isWave(); }
+function setGame(){ $('code').value = code().replace(/-[SW]?$/, '') + '-' + $('mode').value; }
+function setupView(){
+  const curtis = nameOf(+$('seat').value) === 'Curtis';
+  $('modebox').hidden = !curtis;
+  $('mode').value = isWave() ? 'W' : 'S';
+  $('gamename').textContent = `Game: ${isWave() ? 'Wavelength' : isDuel() ? 'Guess the Place' : 'Spyfall'}`;
+  $('rules-w').hidden = !isWave();
+  $('rules-2').hidden = isWave() || !isDuel();
+  $('rules-s').hidden = isWave() || isDuel();
+}
 function stop(){ clearInterval(tick); tick = null; }
 function clock(){ $('time').textContent = Math.floor(left/60) + ':' + String(left%60).padStart(2,'0'); }
 function newRound(){
-  stop(); left = 480; clock(); shown = false; revealed = false; $('dial').value = 50;
+  stop(); left = 480; clock(); shown = false; revealed = false; peeked = false; $('dial').value = 50;
   $('wave').hidden = !isWave(); $('spyui').hidden = $('places').hidden = isWave();
   $('info').textContent = `Code ${code()} · Round ${round} · You are ${nameOf(+$('seat').value)} · Playing: ${players().join(', ')}`;
-  $('first').textContent = `${nameOf(deal(code(), players().length, round).first)} asks the first question.`;
-  const t = talk(code(), players().length, round, +$('every').value);
-  $('talk').hidden = !t;
-  if (t) {
-    $('question').textContent = t.question;
-    $('who').textContent = `${nameOf(t.who)} answers first, then go around.`;
-  }
+  $('first').textContent = isDuel() ? `${nameOf(deal(code(), 2, round).first)} asks the first question.` : `${nameOf(deal(code(), players().length, round).first)} asks the first question.`;
+  const t = talk(code(), players().length, round);
+  $('talk').hidden = false;
+  $('question').textContent = t.question;
+  $('who').textContent = `${nameOf(t.who)} answers first, then go around.`;
   $('list').replaceChildren(...[...LOCATIONS].sort().map(name => {
     const b = document.createElement('button');
     b.textContent = name;
@@ -343,17 +357,28 @@ $('peek').onclick = () => {
   waveView();
 };
 $('share').onclick = () => {
-  const url = `${location.origin}${location.pathname}?c=${code()}&p=${mask()}&k=${$('every').value}&g=${$('mode').value}`;
+  if (nameOf(+$('seat').value) === 'Curtis') setGame();
+  const url = `${location.origin}${location.pathname}?c=${code()}&p=${mask()}`;
   navigator.clipboard.writeText(url).then(() => $('share').textContent = 'Link copied!', () => prompt('Copy this link', url));
 };
+function ready(){
+  if (!$('seat').value) { alert('Choose your name first.'); return false; }
+  if (nameOf(+$('seat').value) === 'Curtis') setGame();
+  if (!/^.+-[SW]$/.test(code())) { alert('Enter the whole code, including the letter after the dash.'); return false; }
+  return true;
+}
+$('mode').onchange = () => { setGame(); setupView(); };
+$('seat').onchange = $('code').oninput = setupView;
+boxes.forEach(b => b.onchange = () => { seats(); setupView(); });
+setupView();
 $('start').onclick = () => {
-  if (!code()) return $('code').focus();
-  if (players().length < 3) return alert('Pick at least one more player.');
+  if (!ready()) return;
   round = 1; total = 0; $('setup').hidden = true; $('game').hidden = false; newRound();
 };
+$('theirs').onclick = () => { if (peeked || confirm('Reveal their place? Only after the round is over.')) { peeked = true; card(); } };
 $('card').onclick = () => { shown = !shown; card(); };
 $('next').onclick = () => { if (confirm('Start the next round?')) { round++; newRound(); scrollTo(0,0); } };
-$('back').onclick = () => { stop(); $('game').hidden = true; $('setup').hidden = false; };
+$('back').onclick = () => { stop(); $('game').hidden = true; $('setup').hidden = false; setupView(); };
 $('timer').onclick = () => {
   if (tick) return stop();
   const end = Date.now() + left*1000;
