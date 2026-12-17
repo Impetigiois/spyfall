@@ -17,7 +17,7 @@ h1{margin:0;font-size:28px;letter-spacing:-.5px}
 h2{font-size:21px;line-height:1.35}
 header p,small,#roominfo,#info,#waiting{color:var(--dim)}
 #status{text-align:center;color:var(--gold);margin:0}
-#join,#spy,#wave,#trivia,#lyric{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 32px #0006}
+#join,#spy,#wave,#trivia,#lyric,#wyr{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 32px #0006}
 #lobby,#game{text-align:center}
 label{display:block;margin:4px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 input,select,button{font:inherit;width:100%;padding:14px;margin-bottom:10px;border-radius:14px;border:1px solid var(--line);background:#20243a;color:var(--text)}
@@ -76,6 +76,7 @@ button:disabled{cursor:default}
     <button class="tile" data-game="wave"><i>🎯</i><span>Wavelength<small>Read each other’s minds with one clue.</small></span></button>
     <button class="tile" data-game="trivia"><i>🧠</i><span>Trivia<small>Pop culture, history, science, geography.</small></span></button>
     <button class="tile" data-game="lyric"><i>🎤</i><span>Finish the Lyric<small>Sing it, stop, and see who can finish.</small></span></button>
+    <button class="tile" data-game="wyr"><i>🤔</i><span>Would You Rather<small>Pick a side, then defend it.</small></span></button>
     <button class="tile" data-game="cards"><i>💬</i><span>Conversation Cards<small>Just talk. No scores, no winners.</small></span></button>
   </div>
   <p id="waiting">Waiting for Curtis to pick a game…</p>
@@ -124,6 +125,13 @@ button:disabled{cursor:default}
       <div id="winners"></div>
       <p id="songboard"></p>
     </div>
+
+    <div id="wyr">
+      <h2>Would you rather…</h2>
+      <div id="sides"></div>
+      <p id="voted"></p>
+      <button id="showvotes">Reveal votes</button>
+    </div>
   </div>
 
   <div id="host" hidden>
@@ -136,6 +144,7 @@ button:disabled{cursor:default}
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
 <script src="trivia.js"></script>
 <script src="songs.js"></script>
+<script src="wyr.js"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -191,7 +200,67 @@ Bad movie, good to watch|Good movie, hard to watch
 Acceptable at 8 a.m.|Only acceptable at 2 a.m.
 Kid thing|Adult thing
 Messy food|Tidy food
-Dad joke|Actually funny`.split('\n');
+Dad joke|Actually funny
+Bad superhero name|Great superhero name
+Worst way to wake up|Best way to wake up
+Terrible road trip snack|Elite road trip snack
+Awful tattoo|Great tattoo
+Easy to cook|Hard to cook
+Bad pet name|Good pet name
+Not scary as a ghost|Terrifying as a ghost
+Overpriced|Great value
+Bad smell for a candle|Great smell for a candle
+Lame party|Legendary party
+Unreliable friend behavior|Ride-or-die behavior
+Red flag|Green flag
+Bad excuse|Airtight excuse
+Useless app|Essential app
+Weak handshake topic|Great icebreaker topic
+Bad Halloween costume|Great Halloween costume
+Nobody misses it|Everyone misses it
+Cold weather food|Hot weather food
+Forgettable song|Instant singalong
+Bad job for a dog|Great job for a dog
+Easy to lose|Impossible to lose
+Ugly|Beautiful
+Annoying sound|Soothing sound
+Childish|Mature
+Bad life advice|Great life advice
+Would not eat for $100|Would eat for free
+Boring hobby|Thrilling hobby
+Bad vacation spot|Dream vacation spot
+Fine to share|Never share
+Mildly inconvenient|Day ruining
+Bad wedding song|Perfect wedding song
+Not a sport|Definitely a sport
+Weak villain|Iconic villain
+Slow|Fast
+Tiny|Huge
+Introvert activity|Extrovert activity
+Bad breakfast|Great breakfast
+Skippable holiday|Best holiday
+Weird flex|Impressive flex
+Trustworthy animal|Suspicious animal
+Gets worse with age|Gets better with age
+Bad movie snack|Great movie snack
+Easy to apologize for|Unforgivable
+Cringe|Cool
+Practical|Ridiculous
+Terrible roommate habit|Lovely roommate habit
+Bad thing to yell in a library|Fine thing to yell in a library
+Sounds fake|Sounds real
+Cheap date|Fancy date
+Lazy Sunday|Productive Sunday
+Bad superpower for work|Great superpower for work
+Dry|Wet
+Worst fast food|Best fast food
+Least useful school subject|Most useful school subject
+Bad group chat behavior|Great group chat behavior
+Uncomfortable|Cozy
+Waste of money|Worth every penny
+Bad invention|Great invention
+Would lose in a fight|Would win in a fight
+Least chaotic person|Most chaotic person`.split('\n');
 
 const CARDS = `What is a small thing that made you happy this week?
 What is your most useless talent?
@@ -267,7 +336,67 @@ If you had to fight one animal to keep your job, which would you pick?
 Sell the person to your right as if they were a used car.
 What is your most embarrassing autocorrect or wrong-number text?
 Which fashion choice of yours should be illegal?
-What is the pettiest grudge you are still holding?`.split('\n');
+What is the pettiest grudge you are still holding?
+What is the best concert or show you have been to?
+What smell takes you straight back to childhood?
+What is a skill you have that would surprise this group?
+What is your most controversial food combination?
+Who here gives the best advice?
+What is the worst job you can imagine for yourself?
+What was your first concert or first album?
+What is something small that annoys you way too much?
+If you could rename yourself, what would you pick?
+What is the best meal you have had this year?
+What did you get in trouble for as a kid?
+What would you do if you were mayor for a day?
+Which person here would you want on your heist crew, and in what role?
+What is your most-used emoji, and what does it say about you?
+What is a fad you fell for completely?
+Who was your first celebrity crush?
+What is the best thing about where you grew up?
+What would your walk-up song be?
+What is a talent you wish you had?
+If today repeated forever, what would you change first?
+What is the funniest nickname you have ever had?
+What is something you bought and immediately regretted?
+Which TV character would be your best friend?
+What is your strangest habit?
+What is the bravest thing you have ever done?
+What is something you are weirdly competitive about?
+Describe your morning as a movie trailer.
+What is one thing on your bucket list?
+What is the best prank you have seen or pulled?
+Which person here would be the best game show partner?
+What is a rule you think everyone should follow?
+What did you believe about adulthood that was wrong?
+What is your favorite memory from a holiday?
+If you were a candle, what would your scent be called?
+What would you stock your dream pantry with?
+What is the most spontaneous thing you have done?
+What is something you could give a ten-minute talk on with no prep?
+What is a compliment you still think about?
+Who here is most likely to become accidentally famous?
+What is the worst advice you have ever followed?
+What is your comfort show?
+Which everyday task do you do in a strange way?
+What is your best customer service horror story?
+What three things would your museum exhibit contain?
+If you got a tattoo tonight by group vote, what should it be?
+What is something you love that everyone else seems to hate?
+What is your go-to story at parties?
+What was the last thing you were really wrong about?
+Who here would be the worst person to be lost in the woods with?
+Give a one-minute toast to the person across from you.
+What is the best thing that happened because a plan fell through?
+What would you want to be an expert in for one day?
+What is your most treasured object?
+If this friend group had a motto, what would it be?
+What is the weirdest dream you remember?
+What is something your younger self would be amazed you do now?
+What is your lazy genius life hack?
+Which season of your life would you watch again?
+What is one question you have always wanted to ask someone here?
+What should we do at the next game night?`.split('\n');
 
 // Everyone in a room derives the same deal from the room code and round.
 function rng(text){
@@ -292,18 +421,18 @@ function talk(code, n, round){
   const deck = shuffled(CARDS, code + '|talk');
   return {question: deck[(round - 1) % deck.length], who: 1 + Math.floor(rng(code + '|who|' + round)() * n)};
 }
-function deal(code, n, round){
+function deal(code, n, round, turn){
   const deck = shuffled(LOCATIONS, code);
   const r = rng(code + '|' + n + '|' + round);
-  return {location: deck[(round - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
+  return {location: deck[(turn - 1) % deck.length], spy: 1 + Math.floor(r() * n), first: 1 + Math.floor(r() * n)};
 }
 function duel(code, round){
   const deck = shuffled(LOCATIONS, code), i = (round - 1) * 2;
   return [deck[i % deck.length], deck[(i + 1) % deck.length]];
 }
-function wave(code, n, round){
+function wave(code, n, round, turn){
   const deck = shuffled(SPECTRA, code + '|wave');
-  const [lo, hi] = deck[(round - 1) % deck.length].split('|');
+  const [lo, hi] = deck[(turn - 1) % deck.length].split('|');
   return {lo, hi, target: Math.floor(rng(code + '|target|' + round)() * 101), giver: (round - 1) % n + 1};
 }
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
@@ -355,7 +484,7 @@ function connect(){
 }
 
 function question(){
-  const [cat, q, right, ...wrong] = shuffled(TRIVIA, room + '|trivia')[(state.round - 1) % TRIVIA.length];
+  const [cat, q, right, ...wrong] = shuffled(TRIVIA, room + '|trivia')[(state.turn - 1) % TRIVIA.length];
   return {cat, q, right, options: shuffled([right, ...wrong], room + '|opts|' + state.round)};
 }
 const answerOf = name => answers[name]?.round === state.round ? answers[name].pick : null;
@@ -391,17 +520,33 @@ function render(){
   $('sitout').hidden = seat >= 0;
   $('play').hidden = seat < 0;
   $('host').hidden = !host();
-  for (const g of ['spy','wave','trivia','lyric']) $(g).hidden = g !== game;
+  for (const g of ['spy','wave','trivia','lyric','wyr']) $(g).hidden = g !== game;
   if (seat < 0) return;
   if (game === 'spy') spyView(seat);
   if (game === 'wave') waveView();
   if (game === 'trivia') triviaView();
   if (game === 'lyric') lyricView();
+  if (game === 'wyr') wyrView();
+}
+
+function wyrView(){
+  const {players, revealed} = state, options = shuffled(WYR, room + '|wyr')[(state.turn - 1) % WYR.length], pick = answerOf(me);
+  $('sides').replaceChildren(...options.map(option => {
+    const b = document.createElement('button');
+    const voters = players.filter(p => answerOf(p) === option);
+    b.textContent = revealed ? `${option} (${voters.length}): ${voters.join(', ') || 'nobody'}` : option;
+    b.className = 'opt' + (option === pick ? ' pick' : '');
+    b.disabled = revealed;
+    b.onclick = () => send('answer/' + me, {round: state.round, pick: option});
+    return b;
+  }));
+  $('voted').textContent = revealed ? 'Defend your choice!' : `Voted: ${players.filter(answerOf).length} of ${players.length}`;
+  $('showvotes').hidden = revealed || !host();
 }
 
 function lyricView(){
   const {round, players, revealed, winner, songs = {}} = state;
-  const [title, artist, year, genre] = shuffled(SONGS, room + '|songs')[(round - 1) % SONGS.length];
+  const [title, artist, year, genre] = shuffled(SONGS, room + '|songs')[(state.turn - 1) % SONGS.length];
   const singer = players[(round - 1) % players.length], mine = singer === me;
   $('singer').textContent = mine ? 'You sing! Sing a line, stop, and let them finish it.' : `${singer} is singing. Be first to finish the line.`;
   $('song').textContent = mine || revealed ? title : '🎵 🎵 🎵';
@@ -421,14 +566,14 @@ function lyricView(){
 }
 
 function spyView(seat){
-  const {round, players} = state, n = players.length, d = deal(room, n, round), two = n === 2;
+  const {round, players} = state, n = players.length, d = deal(room, n, round, state.turn), two = n === 2;
   $('spyrules').textContent = two
     ? "Each of you has a different place. Ask yes-or-no questions. First to guess the other's place wins."
     : 'Ask each other questions. Find the spy, or if you are the spy, work out the place.';
   $('first').textContent = `${players[d.first - 1]} asks the first question.`;
   $('theirs').hidden = !two;
   if (two) {
-    const places = duel(room, round), other = players[1 - seat];
+    const places = duel(room, state.turn), other = players[1 - seat];
     $('card').textContent = shown ? '📍 Your place: ' + places[seat] : 'Tap to see your place';
     $('theirs').textContent = peeked ? `${other}'s place: ${places[1 - seat]}` : `Reveal ${other}'s place (after guessing)`;
   } else {
@@ -438,7 +583,7 @@ function spyView(seat){
 
 function waveView(){
   const {round, players, revealed, guess, total} = state;
-  const w = wave(room, players.length, round), giver = players[w.giver - 1], mine = giver === me;
+  const w = wave(room, players.length, round, state.turn), giver = players[w.giver - 1], mine = giver === me;
   $('lo').textContent = '← ' + w.lo; $('hi').textContent = w.hi + ' →';
   $('giver').textContent = mine ? 'You give the clue. Peek, then say one clue out loud.' : `${giver} gives the clue.`;
   $('target').style.left = w.target + '%';
@@ -474,7 +619,8 @@ function triviaView(){
 function start(game){
   const players = NAMES.filter(n => here[n]);
   if (players.length < 2) return alert('Wait for at least one more person to join.');
-  send('state', {game, players, round: (state?.round || 0) + 1, revealed: false, guess: 50,
+  const turns = {...state?.turns, [game]: (state?.turns?.[game] || 0) + 1};
+  send('state', {game, players, turns, turn: turns[game], round: (state?.round || 0) + 1, revealed: false, guess: 50,
     total: state?.total || 0, scores: state?.scores || {}, songs: state?.songs || {}});
 }
 
@@ -495,11 +641,12 @@ $('talk').onclick = () => { talkShown = !talkShown; render(); };
 $('card').onclick = () => { shown = !shown; render(); };
 $('theirs').onclick = () => { if (peeked || confirm('Reveal their place? Only after guessing.')) { peeked = true; render(); } };
 $('peek').onclick = () => {
-  const w = wave(room, state.players.length, state.round);
+  const w = wave(room, state.players.length, state.round, state.turn);
   if (state.players[w.giver - 1] === me) { shown = !shown; return render(); }
   const guess = +$('dial').value;
   save({revealed: true, guess, total: state.total + points(Math.abs(w.target - guess))});
 };
+$('showvotes').onclick = () => save({revealed: true});
 $('reveal').onclick = () => {
   const {right} = question(), scores = {...state.scores};
   for (const p of state.players) if (answerOf(p) === right) scores[p] = (scores[p] || 0) + 1;

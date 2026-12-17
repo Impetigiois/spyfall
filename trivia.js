@@ -98,4 +98,99 @@ Geography|Which country is completely surrounded by South Africa?|Lesotho|Eswati
 Geography|What is the capital of Myanmar?|Naypyidaw|Yangon|Mandalay|Bago
 Geography|Which is the largest island in the Mediterranean?|Sicily|Sardinia|Cyprus|Crete
 Geography|Which two countries share the longest international land border?|Canada and the US|Russia and Kazakhstan|Chile and Argentina|China and Mongolia
+Pop|What is the name of Shrek's wife?|Fiona|Jasmine|Odette|Giselle
+Pop|In which city did Simpsons creator Matt Groening grow up?|Portland|Seattle|Chicago|Boston
+Pop|What is the name of Han Solo's ship?|Millennium Falcon|Slave I|Ghost|Razor Crest
+Pop|Who voices Woody in the Toy Story films?|Tom Hanks|Tim Allen|Billy Crystal|John Goodman
+Pop|What color pill does Neo take in The Matrix?|Red|Blue|Green|White
+Pop|Which band recorded Hotel California?|Eagles|Fleetwood Mac|Journey|Boston
+Pop|What is the name of Batman's butler?|Alfred|Jarvis|Geoffrey|Lurch
+Pop|In The Lion King, what is the name of Simba's uncle?|Scar|Zazu|Rafiki|Banzai
+Pop|Who is Mario's brother?|Luigi|Wario|Toad|Yoshi
+Pop|What is the name of the wizarding sport in Harry Potter?|Quidditch|Gobstones|Quodpot|Triwizard
+Pop|Which singer is known as the Queen of Soul?|Aretha Franklin|Tina Turner|Diana Ross|Etta James
+Pop|What is Indiana Jones afraid of?|Snakes|Spiders|Rats|Heights
+Pop|In Finding Nemo, what kind of fish is Dory?|Blue tang|Clownfish|Angelfish|Pufferfish
+Pop|Which show is set at Dunder Mifflin?|The Office|Parks and Recreation|Superstore|Silicon Valley
+Pop|Who directed Jaws?|Steven Spielberg|George Lucas|Ridley Scott|John Carpenter
+Pop|What is the name of Elsa's snowman friend?|Olaf|Sven|Kristoff|Hans
+Pop|In Game of Thrones, what is the motto of House Stark?|Winter Is Coming|Fire and Blood|Hear Me Roar|Ours Is the Fury
+Pop|Which artist released the album 1989?|Taylor Swift|Katy Perry|Lorde|Halsey
+Pop|What is the name of Sherlock Holmes's companion?|Dr. Watson|Dr. Moriarty|Inspector Lestrade|Mycroft
+Pop|In The Wizard of Oz, what does the Scarecrow want?|A brain|A heart|Courage|A home
+Pop|Which actor starred as Jack in Titanic?|Leonardo DiCaprio|Brad Pitt|Matt Damon|Johnny Depp
+Pop|What kind of animal is Sonic?|Hedgehog|Porcupine|Fox|Echidna
+Pop|Who played Katniss Everdeen?|Jennifer Lawrence|Shailene Woodley|Kristen Stewart|Emma Stone
+Pop|Which band was Freddie Mercury the lead singer of?|Queen|Kiss|Styx|Genesis
+Pop|Geoffrey the giraffe is the mascot of which store?|Toys R Us|KB Toys|FAO Schwarz|Zany Brainy
+Pop|In Monsters, Inc., what is the little girl called?|Boo|Bo|Lulu|Mimi
+Pop|Which movie has the line Here's looking at you, kid?|Casablanca|Gone with the Wind|The Maltese Falcon|Citizen Kane
+Pop|What is the name of the Flintstones' town?|Bedrock|Rockville|Stoneville|Granite City
+Pop|Which TV show had the characters Ross, Rachel and Monica?|Friends|Seinfeld|Frasier|Will & Grace
+Pop|What is Peter Parker's aunt called?|May|June|April|Martha
+Pop|Who played the title role in Mrs. Doubtfire?|Robin Williams|Steve Martin|Martin Short|Jim Carrey
+Pop|Which Spice Girl was known as Posh?|Victoria Beckham|Emma Bunton|Geri Halliwell|Mel C
+Pop|What is the name of the kids' TV neighborhood with Big Bird?|Sesame Street|Elm Street|Maple Street|Wisteria Lane
+Pop|In Pokemon, what type is Pikachu?|Electric|Normal|Fire|Psychic
+Pop|Which film features the car Herbie?|The Love Bug|Christine|Cars|Speed Racer
+History|Who was the first US president?|George Washington|John Adams|Thomas Jefferson|Benjamin Franklin
+History|In what year did the Berlin Wall fall?|1989|1987|1991|1985
+History|In what year did humans first walk on the Moon?|1969|1965|1972|1959
+History|Which ship carried the Pilgrims to America in 1620?|Mayflower|Santa Maria|Endeavour|Beagle
+History|In what year did the Titanic sink?|1912|1905|1915|1921
+History|Who wrote most of the Declaration of Independence?|Thomas Jefferson|Benjamin Franklin|John Adams|James Madison
+History|Which civilization built Machu Picchu?|Inca|Maya|Aztec|Olmec
+History|Who was British prime minister for most of World War II?|Winston Churchill|Neville Chamberlain|Clement Attlee|Anthony Eden
+History|In what year did the US Civil War begin?|1861|1850|1865|1875
+History|Who painted the ceiling of the Sistine Chapel?|Michelangelo|Raphael|Leonardo da Vinci|Donatello
+History|Who is credited with the printing press in Europe?|Johannes Gutenberg|William Caxton|Isaac Newton|Galileo
+History|Which ruler had six wives?|Henry VIII|Henry V|Louis XIV|Charles II
+History|In what year did World War II end?|1945|1944|1946|1918
+History|Which US state was the last to join the Union?|Hawaii|Alaska|Arizona|New Mexico
+History|Who was the first person in space?|Yuri Gagarin|Alan Shepard|John Glenn|Neil Armstrong
+History|Who was the first woman to fly solo across the Atlantic?|Amelia Earhart|Bessie Coleman|Harriet Quimby|Sally Ride
+History|What ancient trade network linked China with the Mediterranean?|Silk Road|Amber Road|Spice Canal|Royal Road
+History|Who was the US president during most of the Great Depression and World War II?|Franklin D. Roosevelt|Herbert Hoover|Harry Truman|Woodrow Wilson
+History|Which French leader was exiled to Saint Helena?|Napoleon|Louis XVI|Robespierre|Charles de Gaulle
+History|Who gave the I Have a Dream speech?|Martin Luther King Jr.|Malcolm X|John F. Kennedy|John Lewis
+Science|What gas do plants absorb from the air?|Carbon dioxide|Oxygen|Nitrogen|Hydrogen
+Science|What is the chemical formula for table salt?|NaCl|KCl|CaCO3|NaOH
+Science|How many planets are in our solar system?|8|7|9|10
+Science|What is the largest organ of the human body?|Skin|Liver|Lungs|Brain
+Science|What is the chemical symbol for gold?|Au|Ag|Gd|Go
+Science|What is the largest planet in our solar system?|Jupiter|Saturn|Neptune|Uranus
+Science|How many bones are in a typical adult human?|206|186|226|306
+Science|What is the hardest natural mineral on the Mohs scale?|Diamond|Corundum|Topaz|Quartz
+Science|Which gas makes up most of Earth's atmosphere?|Nitrogen|Oxygen|Argon|Carbon dioxide
+Science|What force pulls objects toward Earth?|Gravity|Magnetism|Friction|Inertia
+Science|What is the chemical symbol for iron?|Fe|Ir|In|I
+Science|What is the boiling point of water at sea level in Fahrenheit?|212|100|180|232
+Science|Which planet is known as the Red Planet?|Mars|Venus|Mercury|Jupiter
+Science|What is the only mammal capable of true flight?|Bat|Flying squirrel|Sugar glider|Colugo
+Science|How many hearts does an octopus have?|3|1|2|4
+Science|Which organ produces insulin?|Pancreas|Liver|Kidney|Spleen
+Science|What is the closest star to Earth?|The Sun|Proxima Centauri|Sirius|Polaris
+Science|What is a baby kangaroo called?|Joey|Kit|Calf|Cub
+Science|Which element has the atomic number 1?|Hydrogen|Helium|Lithium|Oxygen
+Science|What is the process of a liquid turning into a gas?|Evaporation|Condensation|Sublimation|Deposition
+Geography|What is the capital of Australia?|Canberra|Sydney|Melbourne|Perth
+Geography|What is the capital of Canada?|Ottawa|Toronto|Montreal|Vancouver
+Geography|Which is the largest ocean?|Pacific|Atlantic|Indian|Arctic
+Geography|Which is the smallest country in the world?|Vatican City|Monaco|San Marino|Nauru
+Geography|What is the capital of Japan?|Tokyo|Kyoto|Osaka|Nagoya
+Geography|Which country is shaped like a boot?|Italy|Greece|Portugal|Croatia
+Geography|What is the capital of Brazil?|Brasilia|Rio de Janeiro|Sao Paulo|Salvador
+Geography|On which continent is Egypt mostly located?|Africa|Asia|Europe|South America
+Geography|What is the largest US state by area?|Alaska|Texas|California|Montana
+Geography|Which mountain range separates Europe from Asia in Russia?|Urals|Alps|Caucasus|Carpathians
+Geography|What is the capital of Spain?|Madrid|Barcelona|Seville|Valencia
+Geography|Which river flows through London?|Thames|Seine|Severn|Mersey
+Geography|What is the capital of Utah?|Salt Lake City|Provo|Ogden|St. George
+Geography|Which country is home to the kiwi bird?|New Zealand|Australia|Fiji|Papua New Guinea
+Geography|What is the capital of Egypt?|Cairo|Alexandria|Giza|Luxor
+Geography|Which US state is made up entirely of islands?|Hawaii|Alaska|Rhode Island|Florida
+Geography|What is the capital of Peru?|Lima|Cusco|Quito|La Paz
+Geography|Which country has the city of Marrakesh?|Morocco|Tunisia|Algeria|Jordan
+Geography|What is the capital of Norway?|Oslo|Bergen|Stockholm|Helsinki
+Geography|Which of the Great Lakes is the largest?|Superior|Michigan|Huron|Erie
 `.trim().split('\n').map(line => line.split('|'));
