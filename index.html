@@ -305,19 +305,19 @@ iframe.clip{display:block}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
-<script src="trivia.js?v=5"></script>
-<script src="hard.js?v=5"></script>
-<script src="gauntlet.js?v=5"></script>
-<script src="songs.js?v=5"></script>
-<script src="wyr.js?v=5"></script>
-<script src="cah.js?v=5"></script>
-<script src="likely.js?v=5"></script>
-<script src="chameleon.js?v=5"></script>
-<script src="quotes.js?v=5"></script>
-<script src="barcadia-heroes.js?v=5"></script>
-<script src="barcadia-story.js?v=5"></script>
-<script src="barcadia-cards.js?v=5"></script>
-<script src="barcadia.js?v=5"></script>
+<script src="trivia.js?v=6"></script>
+<script src="hard.js?v=6"></script>
+<script src="gauntlet.js?v=6"></script>
+<script src="songs.js?v=6"></script>
+<script src="wyr.js?v=6"></script>
+<script src="cah.js?v=6"></script>
+<script src="likely.js?v=6"></script>
+<script src="chameleon.js?v=6"></script>
+<script src="quotes.js?v=6"></script>
+<script src="barcadia-heroes.js?v=6"></script>
+<script src="barcadia-story.js?v=6"></script>
+<script src="barcadia-cards.js?v=6"></script>
+<script src="barcadia.js?v=6"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -611,9 +611,9 @@ function wave(code, n, round, turn){
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
 // Raise VERSION (and the ?v= on the scripts above) with every change, so old phones reload.
-const VERSION = 5;
+const VERSION = 6;
 const BROKER = 'wss://broker.emqx.io:8084/mqtt';
-const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena'];
+const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena','James'];
 const $ = id => document.getElementById(id);
 let me, room, client, state = null, seen = '';
 let here = {}, answers = {};
