@@ -7,8 +7,8 @@ const HEROES = [
   // Named heroes: only their own player can pick them.
   H('carrion-warlock', 'The Carrion Warlock', 'Soul-Feeder', 30, 2, [1, 3, 1, 3],
     'Drinks souls the way other people drink ale. Surprisingly polite about it.', [
-    A('grave-call', 'Grave Call', 'summon', 'enemy', [2, 6, 2], 'Raise an undead beast to attack: wolf (fast, knocks down), owl (swoops, blinds), polar bear (heavy maul) or manatee (knockback and crush, best in water). Costs Soul Mana.'),
-    A('vermin-wall', 'Vermin Wall', 'guard', 'all', [2, 6, 4], 'A writhing wall of rats and roaches soaks up damage and bites anyone who hits it in melee. Costs 2 Soul Mana.', {cost: 2}),
+    A('grave-call', 'Grave Call', 'summon', 'enemy', [2, 6, 2], 'Raise an undead beast to attack: wolf (fast, knocks down), owl (swoops, blinds), polar bear (heavy maul) or manatee (knockback and crush, best in water). Costs 2 to 4 Soul Mana.', {cost: 2}),
+    A('vermin-wall', 'Vermin Wall', 'guard', 'all', [2, 6, 4], 'A writhing wall of rats and roaches soaks up damage and bites anyone who hits it in melee. Costs 2 Soul Mana.', {cost: 2, thorns: 2}),
     A('plague-mend', 'Plague Mend', 'heal', 'ally', [0, 0, 0], 'A dead rat, bat or crow bites an ally and heals them. They get a bite scar, and 2 hours to take a rest or they turn Poisoned. Costs 1 Soul Mana.', {cost: 1}),
   ], {forPlayer: 'Curtis'}),
   H('lilith', 'Lilith', 'Assassin', 28, 4, [2, 3, 2, 3],

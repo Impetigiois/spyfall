@@ -5,15 +5,26 @@ const roll = (seed, sides) => 1 + Math.floor(rng(seed)() * sides);
 const d20 = (seed, mod) => { const die = roll(seed, 20); return {die, total: die + mod}; };
 
 // ---- Round resolution ----
-// Camp: {chapter, step, path, party: {[player]: Member}, scene, phase, log, combat, won}
-// Member: {hero, hp, maxHp, mana, shield, status[], cd{}, items[], bite}
+// Camp: {chapter, step, path, party: {[player]: Member}, scene, phase, log, combat, won, rest}
+// Member: {hero, hp, maxHp, mana, shield, thorns?, buff?, status[], cd{}, items[], bite}
+// Seeds look like `${room}|${round}`; every roll is derived from it, so a reload gives the same dice.
+const BASE_MANA = 6, PLAGUE_MS = 2 * 60 * 60 * 1000, SOUL_GAIN = 3;
+const PLAGUE_HEAL = {rat: 4, bat: 6, crow: 8}, BEAST_COST = {wolf: 2, owl: 2, bear: 4, manatee: 3};
+
 const clone = x => JSON.parse(JSON.stringify(x));
 const heroOf = m => HEROES.find(h => h.id === m.hero);
 const aliveMembers = camp => Object.keys(camp.party).filter(p => camp.party[p].hp > 0);
 const aliveEnemies = camp => (camp.scene?.enemies || []).filter(e => e.hp > 0);
 const dice = (seed, [n, sides, bonus]) => { let t = bonus; for (let i = 0; i < n; i++) t += roll(seed + '|die' + i, sides); return t; };
 const hitBonus = m => Math.max(heroOf(m).stats.might, heroOf(m).stats.wits) + (m.buff?.bonus || 0);
-const defeat = (camp, m, p, log) => { if (m.hp <= 0 && !m.status.includes('down')) { m.status.push('down'); log.push(`${p} goes down.`); } };
+const twinWho = (room, round, player) => roll(`${room}|${round}|twin|${player}`, 2) === 1 ? 'minotaur' : 'dragonborn';
+const twinOf = (ctx, p) => roll(`${ctx.seed}|twin|${p}`, 2) === 1 ? 'minotaur' : 'dragonborn';
+// The twin in charge is only named once combat has started.
+const nameOf = (ctx, p) => ctx.camp.combat && ctx.camp.party[p].hero === 'twins' ? `${p} (the ${twinOf(ctx, p)})` : p;
+const downIfDead = (ctx, p) => {
+  const m = ctx.camp.party[p];
+  if (m.hp <= 0 && !m.status.includes('down')) { m.status.push('down'); ctx.log.push(`${p} goes down.`); }
+};
 
 function legalActions(camp, player){
   const m = camp.party[player];
@@ -22,79 +33,180 @@ function legalActions(camp, player){
   return [{act: 'attack'}, {act: 'defend'}, ...abilities, ...m.items.map(i => ({act: 'item:' + i}))];
 }
 
-function strike(camp, p, seed, foe, label, power, log, autoHit){
-  const m = camp.party[p], mod = hitBonus(m), r = d20(`${seed}|atk|${p}|${label}|${foe.id}`, mod);
-  if (!autoHit && r.total < foe.ac) return log.push(`${p} misses ${foe.name} (rolled ${r.die}+${mod}).`);
-  const dmg = dice(`${seed}|dmg|${p}|${label}|${foe.id}`, power) + (m.buff?.bonus || 0);
+// Damage one enemy. opts: {auto: always hits, mult: damage multiplier}
+function strike(ctx, p, foe, label, power, opts = {}){
+  const m = ctx.camp.party[p], hidden = m.status.includes('hidden'), mod = hitBonus(m);
+  const r = d20(`${ctx.seed}|atk|${p}|${label}|${foe.id}`, mod), who = nameOf(ctx, p);
+  if (hidden) m.status = m.status.filter(s => s !== 'hidden');
+  if (!opts.auto && !hidden && r.total < foe.ac) return ctx.log.push(`${who} misses ${foe.name} (rolled ${r.die}+${mod}).`);
+  const dmg = (dice(`${ctx.seed}|dmg|${p}|${label}|${foe.id}`, power) + (m.buff?.bonus || 0)) * (opts.mult || 1);
   foe.hp = Math.max(0, foe.hp - dmg);
-  log.push(`${p} hits ${foe.name} for ${dmg}${foe.hp ? '' : ' and it falls'}.`);
+  ctx.log.push(`${who} hits ${foe.name} for ${dmg}${foe.hp ? '' : ' and it falls'}.`);
 }
 
-function useAbility(camp, p, pick, a, seed, log, used, defending){
-  const m = camp.party[p], foes = aliveEnemies(camp);
-  const foe = foes.find(e => e.id === pick.target) || foes[0];
-  const ally = camp.party[pick.target] || m, label = a.id;
-  if (a.cd) m.cd[a.id] = a.cd, used.add(a.id);
-  log.push(`${p} uses ${a.name}.`);
-  if (a.kind === 'attack') for (const f of a.target === 'all' ? foes : [foe]) strike(camp, p, seed, f, label, a.power, log, false);
-  else if (a.kind === 'summon') strike(camp, p, seed, foe, label, a.power, log, true);
-  else if (a.kind === 'heal') {
-    const amount = dice(`${seed}|heal|${p}`, a.power), who = a.target === 'self' ? m : ally;
-    who.hp = Math.min(who.maxHp, who.hp + amount);
-    who.status = who.status.filter(s => s !== 'down');
-    log.push(`${amount} health restored.`);
-  } else if (a.kind === 'guard') {
-    const amount = dice(`${seed}|guard|${p}`, a.power);
-    const who = a.target === 'all' ? aliveMembers(camp).map(n => camp.party[n]) : [a.target === 'self' ? m : ally];
-    for (const w of who) w.shield += amount;
-    log.push(`${amount} damage will be absorbed.`);
-  } else if (a.kind === 'buff') {
-    if (a.target === 'enemy') foe.ac = Math.max(0, foe.ac - a.power[2]);
-    else for (const w of a.target === 'all' ? aliveMembers(camp).map(n => camp.party[n]) : [m]) w.buff = {bonus: a.power[2], rounds: 3};
-  } else if (a.target === 'enemy') { foe.stunned = true; log.push(`${foe.name} loses its turn.`); }
+const pay = (ctx, p, cost, what) => {
+  const m = ctx.camp.party[p];
+  if (m.mana >= cost) { m.mana -= cost; return true; }
+  ctx.failed = true; ctx.log.push(`${p} does not have the Soul Mana for ${what} (needs ${cost}).`);
+  return false;
+};
+
+// Per-hero rules. pick(): may replace what the player chose. ability(): return true when it handled the ability.
+const HOOKS = {
+  'carrion-warlock': {
+    ability(ctx, p, pick, a, foe){
+      if (a.id === 'grave-call') {
+        const beast = pick.beast || pick.target, cost = BEAST_COST[beast];
+        if (!cost) { ctx.failed = true; ctx.log.push(`${p} must name a beast: wolf, owl, bear or manatee.`); return true; }
+        if (!pay(ctx, p, cost, `a ${beast}`)) return true;
+        if (pick.consume) ctx.consumers.add(p);
+        const target = aliveEnemies(ctx.camp).find(e => e.id === pick.foe) || foe;
+        ctx.log.push(`A spectral ${beast} lunges.`);
+        strike(ctx, p, target, 'grave-call', beast === 'bear' ? [3, 6, 2] : a.power,
+          {auto: true, mult: beast === 'manatee' && ctx.camp.scene.water ? 2 : 1});
+        if (beast === 'wolf' || beast === 'manatee') target.stunned = true;
+        if (beast === 'owl') target.atk -= 3;
+        return true;
+      }
+      if (a.id === 'plague-mend') {
+        const beast = pick.beast || 'rat', ally = ctx.camp.party[pick.target] || ctx.camp.party[p];
+        if (!pay(ctx, p, a.cost, 'a Plague Mend')) return true;
+        ally.hp = Math.min(ally.maxHp, ally.hp + PLAGUE_HEAL[beast]);
+        ally.status = ally.status.filter(s => s !== 'down');
+        if (!ally.status.includes('bitten')) ally.status.push('bitten');
+        ally.bite = {until: ctx.now + PLAGUE_MS};
+        ctx.log.push(`A dead ${beast} bites ${pick.target || p}: ${PLAGUE_HEAL[beast]} health restored. Find a rest within 2 hours or the bite turns poisonous.`);
+        return true;
+      }
+    },
+  },
+  lilith: {
+    ability(ctx, p, pick, a, foe){
+      if (a.id === 'backstab') { strike(ctx, p, foe, 'backstab', foe.hp === foe.maxHp ? [4, 6, 3] : a.power); return true; }
+      if (a.id === 'vanish') { ctx.camp.party[p].status.push('hidden'); ctx.log.push('Lilith slips into the shadows.'); return true; }
+    },
+  },
+  uthred: {
+    pick(ctx, p, pick){
+      if (!ctx.camp.scene.choices?.find(c => c.id === pick.act)?.lie) return pick;
+      ctx.log.push(`${p}'s oath holds: Uthred will not lie.`);
+      return {act: 'defend'};
+    },
+  },
+  twins: {
+    pick(ctx, p, pick){
+      const a = heroOf(ctx.camp.party[p]).abilities.find(x => x.id === pick.act), who = twinOf(ctx, p);
+      if (!a?.twin || a.twin === who) return pick;
+      ctx.log.push(ctx.camp.combat ? `${p}: the ${who} has the wheel, so it is a basic attack instead.` : `${p}'s plan falls through. A basic attack it is.`);
+      return {act: 'attack', target: pick.target};
+    },
+  },
+};
+
+function useAbility(ctx, p, pick, a){
+  const {camp} = ctx, m = camp.party[p], foes = aliveEnemies(camp);
+  const foe = foes.find(e => e.id === pick.target) || foes[0], ally = camp.party[pick.target] || m;
+  const everyone = () => aliveMembers(camp).map(n => camp.party[n]);
+  ctx.failed = false;
+  ctx.log.push(`${nameOf(ctx, p)} uses ${a.name}.`);
+  if (!HOOKS[m.hero]?.ability?.(ctx, p, pick, a, foe)) {
+    if (a.cost && !pay(ctx, p, a.cost, a.name)) return;
+    if (a.kind === 'attack') for (const f of a.target === 'all' ? foes : [foe]) strike(ctx, p, f, a.id, a.power);
+    else if (a.kind === 'summon') strike(ctx, p, foe, a.id, a.power, {auto: true});
+    else if (a.kind === 'heal') {
+      const amount = dice(`${ctx.seed}|heal|${p}`, a.power), who = a.target === 'self' ? m : ally;
+      who.hp = Math.min(who.maxHp, who.hp + amount);
+      who.status = who.status.filter(s => s !== 'down');
+      ctx.log.push(`${amount} health restored.`);
+    } else if (a.kind === 'guard') {
+      const amount = dice(`${ctx.seed}|guard|${p}`, a.power);
+      for (const w of a.target === 'all' ? everyone() : [a.target === 'self' ? m : ally]) { w.shield += amount; if (a.thorns) w.thorns = a.thorns; }
+      ctx.log.push(`${amount} damage will be absorbed.`);
+    } else if (a.kind === 'buff') {
+      if (a.target === 'enemy') foe.ac = Math.max(0, foe.ac - a.power[2]);
+      else for (const w of a.target === 'all' ? everyone() : [m]) w.buff = {bonus: a.power[2], rounds: 3};
+    } else if (a.target === 'enemy') { foe.stunned = true; ctx.log.push(`${foe.name} loses its turn.`); }
+  }
+  if (a.cd && !ctx.failed) { m.cd[a.id] = a.cd; ctx.used.add(a.id); }
 }
 
-function act(camp, p, pick, seed, log, used, defending){
-  const m = camp.party[p], h = heroOf(m), a = h.abilities.find(x => x.id === pick.act);
-  const legal = legalActions(camp, p).some(l => l.act === pick.act);
-  if (pick.act === 'defend' || (!legal && pick.act !== 'attack')) { defending.add(p); return log.push(`${p} defends.`); }
-  if (a) return useAbility(camp, p, pick, a, seed, log, used, defending);
-  const foes = aliveEnemies(camp), foe = foes.find(e => e.id === pick.target) || foes[0];
-  strike(camp, p, seed, foe, 'basic', [1, 6, h.stats.might], log, false);
+function act(ctx, p, rawPick){
+  const {camp} = ctx, m = camp.party[p], h = heroOf(m);
+  const pick = HOOKS[m.hero]?.pick?.(ctx, p, rawPick) || rawPick;
+  const a = h.abilities.find(x => x.id === pick.act);
+  if (a && m.cd[a.id] > 0) ctx.log.push(`${a.name} is not ready.`);
+  // Anything unknown, or not ready, becomes a defend. A short ability reports its own cost problem.
+  if (pick.act === 'defend' || (!a && pick.act !== 'attack') || (a && m.cd[a.id] > 0)) { ctx.defending.add(p); return ctx.log.push(`${p} defends.`); }
+  if (a) return useAbility(ctx, p, pick, a);
+  const foes = aliveEnemies(camp);
+  strike(ctx, p, foes.find(e => e.id === pick.target) || foes[0], 'basic', [1, 6, h.stats.might]);
 }
 
-function enemyTurn(camp, e, seed, log, defending){
-  const targets = aliveMembers(camp).filter(p => !camp.party[p].status.includes('hidden'));
+function enemyTurn(ctx, e){
+  const {camp} = ctx, targets = aliveMembers(camp).filter(p => !camp.party[p].status.includes('hidden'));
   if (!targets.length || e.stunned) return;
-  const p = targets[roll(`${seed}|etarget|${e.id}`, targets.length) - 1], m = camp.party[p];
-  const need = 10 + heroOf(m).speed, r = d20(`${seed}|eatk|${e.id}`, e.atk);
-  if (r.total < need) return log.push(`${e.name} swings at ${p} and misses.`);
-  let dmg = roll(`${seed}|edmg|${e.id}`, 6) + e.atk;
-  if (defending.has(p)) dmg = Math.floor(dmg / 2);
+  const p = targets[roll(`${ctx.seed}|etarget|${e.id}`, targets.length) - 1], m = camp.party[p];
+  const r = d20(`${ctx.seed}|eatk|${e.id}`, e.atk);
+  if (r.total < 10 + heroOf(m).speed) return ctx.log.push(`${e.name} swings at ${p} and misses.`);
+  let dmg = roll(`${ctx.seed}|edmg|${e.id}`, 6) + e.atk;
+  if (ctx.defending.has(p)) dmg = Math.floor(dmg / 2);
   const absorbed = Math.min(m.shield, dmg);
   m.shield -= absorbed; dmg -= absorbed;
   m.hp = Math.max(0, m.hp - dmg);
-  log.push(`${e.name} hits ${p} for ${dmg}${absorbed ? ` (${absorbed} absorbed)` : ''}.`);
-  defeat(camp, m, p, log);
+  ctx.log.push(`${e.name} hits ${p} for ${dmg}${absorbed ? ` (${absorbed} absorbed)` : ''}.`);
+  if (absorbed && m.thorns) { e.hp = Math.max(0, e.hp - m.thorns); ctx.log.push(`The swarm bites ${e.name} for ${m.thorns}.`); }
+  downIfDead(ctx, p);
+}
+
+// Anyone whose bite timer has run out turns Poisoned.
+function expirePlague(input, now){
+  const camp = clone(input);
+  for (const m of Object.values(camp.party)) {
+    if (m.bite && m.bite.until <= now) { if (!m.status.includes('poisoned')) m.status.push('poisoned'); m.bite = null; }
+  }
+  return camp;
+}
+
+// A rest clears bites and poison, revives the downed and heals a quarter of max HP.
+function applyRest(input){
+  const camp = clone(input);
+  for (const m of Object.values(camp.party)) {
+    const down = m.hp <= 0, heal = Math.ceil(m.maxHp / 4);
+    m.hp = down ? heal : Math.min(m.maxHp, m.hp + heal);
+    m.bite = null; m.shield = 0; m.cd = {}; delete m.buff; delete m.thorns;
+    m.status = m.status.filter(s => !['poisoned', 'bitten', 'down', 'hidden'].includes(s));
+  }
+  camp.rest = true;
+  return camp;
 }
 
 function resolveRound(input, picks, seed, now){
-  const camp = clone(input), log = [], used = new Set(), defending = new Set();
+  const camp = expirePlague(input, now);
+  const ctx = {camp, seed, now, log: [], used: new Set(), defending: new Set(), consumers: new Set(), failed: false};
+  const before = Object.fromEntries((camp.scene.enemies || []).map(e => [e.id, e.hp]));
   const init = p => d20(`${seed}|init|${p}`, heroOf(camp.party[p]).speed).total;
   const order = aliveMembers(camp).sort((a, b) => init(b) - init(a) || a.localeCompare(b));
   for (const p of order) {
     if (!aliveEnemies(camp).length) break;
-    act(camp, p, picks[p] || {act: 'defend'}, seed, log, used, defending);
+    act(ctx, p, picks[p] || {act: 'defend'});
   }
-  for (const e of aliveEnemies(camp)) enemyTurn(camp, e, seed, log, defending);
-  for (const m of Object.values(camp.party)) {
-    m.shield = 0;
-    for (const id of Object.keys(m.cd)) if (!used.has(id)) m.cd[id] = Math.max(0, m.cd[id] - 1);
+  for (const e of camp.scene.enemies || []) {
+    const eater = [...ctx.consumers].find(p => camp.party[p].hp > 0);
+    if (before[e.id] > 0 && e.hp <= 0 && eater) {
+      camp.party[eater].mana += SOUL_GAIN + e.tier;
+      ctx.log.push(`${eater} consumes the soul of ${e.name}: +${SOUL_GAIN + e.tier} Soul Mana.`);
+    }
+  }
+  for (const e of aliveEnemies(camp)) enemyTurn(ctx, e);
+  for (const [p, m] of Object.entries(camp.party)) {
+    m.shield = 0; delete m.thorns;
+    if (m.hp > 0 && m.status.includes('poisoned')) { m.hp = Math.max(1, m.hp - 2); ctx.log.push(`Poison burns ${p} for 2.`); }
+    for (const id of Object.keys(m.cd)) if (!ctx.used.has(id)) m.cd[id] = Math.max(0, m.cd[id] - 1);
     if (m.buff && --m.buff.rounds <= 0) delete m.buff;
   }
   for (const e of camp.scene.enemies || []) delete e.stunned;
   if (!aliveMembers(camp).length) { camp.phase = 'over'; camp.won = false; }
   else if (!aliveEnemies(camp).length) camp.phase = 'result';
-  camp.log = log;
-  return {camp, log};
+  camp.log = ctx.log;
+  return {camp, log: ctx.log};
 }
