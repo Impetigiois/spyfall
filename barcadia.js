@@ -262,7 +262,7 @@ const scaleEnemies = (enemies, n) => enemies.map(e => {
   return {...e, hp, maxHp: hp};
 });
 
-function drawScene(camp, room = camp.room){
+function pickScene(camp, room){
   const tile = tileOf(camp), n = Object.keys(camp.party).length, seed = `${room}|${camp.chapter}|${camp.step}`;
   const base = {id: tile.id, tile: tile.id, kind: tile.kind, title: tile.title, text: tile.text};
   const from = (name, deck) => shuffled(deck, `${room}|deck|${name}`)[((camp.chapter - 1) * 12 + camp.step - 1) % deck.length];
@@ -278,6 +278,12 @@ function drawScene(camp, room = camp.room){
   const deck = {encounters: ENCOUNTERS, hazards: HAZARDS, events: EVENTS, complications: COMPLICATIONS}[name];
   const card = from(name, deck), scene = {...card, tile: tile.id, text: `${tile.text} ${card.text}`};
   if (scene.enemies) scene.enemies = scaleEnemies(card.enemies, n);
+  return scene;
+}
+
+function drawScene(camp, room = camp.room){
+  const scene = pickScene(camp, room);
+  if (tileOf(camp).water) scene.water = true;
   return scene;
 }
 

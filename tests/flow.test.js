@@ -116,3 +116,11 @@ test('a loot tile pays out its item to the party', () => {
   assert.strictEqual(r.gold, 5);
   assert.ok(r.party.Curtis.items.includes('loot1'));
 });
+
+test('a water tile marks its scene so the manatee can crush', () => {
+  const c = party(); c.chapter = 2; c.path = ['f']; c.step = 1;
+  S.TILES.find(t => t.id === 'f').water = true;
+  assert.strictEqual(S.drawScene(c, ROOM).water, true);
+  delete S.TILES.find(t => t.id === 'f').water;
+  assert.ok(!S.drawScene(c, ROOM).water);
+});
