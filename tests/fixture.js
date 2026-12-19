@@ -1,5 +1,6 @@
 const {load} = require('./load');
 const G = load(['barcadia.js', 'barcadia-heroes.js']);
+const GS = load(['barcadia.js', 'barcadia-heroes.js', 'tests/stub-content.js']);
 
 const member = heroId => {
   const h = G.HEROES.find(x => x.id === heroId);
@@ -13,4 +14,4 @@ function makeCamp(players, enemies = [enemy('rat')], scene = {}){
     party: Object.fromEntries(Object.entries(players).map(([p, h]) => [p, member(h)])),
     scene: {kind: 'combat', id: 'test', title: 'Test', text: 'x', enemies, ...scene}};
 }
-module.exports = {G, makeCamp, enemy, member};
+module.exports = {G, GS, makeCamp, enemy, member};

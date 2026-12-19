@@ -30,7 +30,7 @@ function legalActions(camp, player){
   const m = camp.party[player];
   if (!m || m.hp <= 0) return [];
   const abilities = heroOf(m).abilities.filter(a => !(m.cd[a.id] > 0) && (a.cost || 0) <= m.mana).map(a => ({act: a.id}));
-  return [{act: 'attack'}, {act: 'defend'}, ...abilities, ...m.items.map(i => ({act: 'item:' + i}))];
+  return [{act: 'attack'}, {act: 'defend'}, ...abilities];
 }
 
 // Damage one enemy. opts: {auto: always hits, mult: damage multiplier}
@@ -180,9 +180,8 @@ function applyRest(input){
   return camp;
 }
 
-function resolveRound(input, picks, seed, now){
-  const camp = expirePlague(input, now);
-  const ctx = {camp, seed, now, log: [], used: new Set(), defending: new Set(), consumers: new Set(), failed: false};
+function resolveFight(ctx, picks){
+  const {camp, seed} = ctx;
   const before = Object.fromEntries((camp.scene.enemies || []).map(e => [e.id, e.hp]));
   const init = p => d20(`${seed}|init|${p}`, heroOf(camp.party[p]).speed).total;
   const order = aliveMembers(camp).sort((a, b) => init(b) - init(a) || a.localeCompare(b));
@@ -205,8 +204,131 @@ function resolveRound(input, picks, seed, now){
     if (m.buff && --m.buff.rounds <= 0) delete m.buff;
   }
   for (const e of camp.scene.enemies || []) delete e.stunned;
+}
+
+// Event scenes: everyone votes for a choice; the voter best suited to it rolls once for the party.
+function branchWinner(votes, options, seed){
+  const tally = Object.fromEntries(options.map(o => [o, 0]));
+  for (const v of Object.values(votes)) if (v in tally) tally[v]++;
+  const top = Math.max(...Object.values(tally)), tied = options.filter(o => tally[o] === top);
+  return tied[roll(seed + '|branch', tied.length) - 1];
+}
+
+function applyEffect(ctx, e, roller){
+  const {camp} = ctx;
+  if (e.rest) { const rested = applyRest(camp); camp.party = rested.party; camp.rest = true; }
+  for (const p of aliveMembers(camp)) {
+    const m = camp.party[p];
+    if (e.hp) { m.hp = Math.max(0, Math.min(m.maxHp, m.hp + e.hp)); downIfDead(ctx, p); }
+    if (e.mana && m.hero === 'carrion-warlock') m.mana += e.mana;
+  }
+  if (e.gold) camp.gold = (camp.gold || 0) + e.gold;
+  if (e.item && !camp.party[roller].items.includes(e.item)) camp.party[roller].items.push(e.item);
+}
+
+function resolveEvent(ctx, picks){
+  const {camp, seed} = ctx, scene = camp.scene, living = aliveMembers(camp), votes = {};
+  for (const p of living) {
+    if (!picks[p]) continue;
+    const pick = HOOKS[camp.party[p].hero]?.pick?.(ctx, p, picks[p]) || picks[p];
+    if (scene.choices.some(c => c.id === pick.act)) votes[p] = pick.act;
+  }
+  const winner = branchWinner(votes, scene.choices.map(c => c.id), seed + '|choice');
+  const choice = scene.choices.find(c => c.id === winner);
+  const stat = p => heroOf(camp.party[p]).stats[choice.stat];
+  const voters = Object.keys(votes).filter(p => votes[p] === winner);
+  const roller = (voters.length ? voters : living).sort((a, b) => stat(b) - stat(a) || a.localeCompare(b))[0];
+  const r = d20(`${seed}|check|${choice.id}`, stat(roller)), ok = r.total >= choice.dc, effect = ok ? choice.win : choice.fail;
+  ctx.log.push(`${roller} tries to ${choice.text.toLowerCase()} (rolled ${r.die}+${stat(roller)} vs ${choice.dc}): ${ok ? 'success' : 'failure'}. ${effect.text}`);
+  applyEffect(ctx, effect, roller);
+}
+
+function resolveRound(input, picks, seed, now){
+  const camp = expirePlague(input, now);
+  const ctx = {camp, seed, now, log: [], used: new Set(), defending: new Set(), consumers: new Set(), failed: false};
+  const event = !(camp.scene.enemies || []).length && camp.scene.choices;
+  if (event) resolveEvent(ctx, picks); else resolveFight(ctx, picks);
   if (!aliveMembers(camp).length) { camp.phase = 'over'; camp.won = false; }
-  else if (!aliveEnemies(camp).length) camp.phase = 'result';
+  else if (event || !aliveEnemies(camp).length) camp.phase = 'result';
   camp.log = ctx.log;
   return {camp, log: ctx.log};
+}
+
+// ---- Campaign flow ----
+// Needs CHAPTERS, TILES, ENCOUNTERS, HAZARDS, EVENTS, LOOT, COMPLICATIONS (story and card files).
+const tileOf = camp => TILES.find(t => t.id === camp.path[camp.path.length - 1]);
+const scaleEnemies = (enemies, n) => enemies.map(e => {
+  const hp = Math.round(e.hp * (1 + 0.15 * Math.max(0, n - 4)));
+  return {...e, hp, maxHp: hp};
+});
+
+function drawScene(camp, room = camp.room){
+  const tile = tileOf(camp), n = Object.keys(camp.party).length, seed = `${room}|${camp.chapter}|${camp.step}`;
+  const base = {id: tile.id, tile: tile.id, kind: tile.kind, title: tile.title, text: tile.text};
+  const from = (name, deck) => shuffled(deck, `${room}|deck|${name}`)[((camp.chapter - 1) * 12 + camp.step - 1) % deck.length];
+  const oneChoice = (id, text, win, fail) => [{id, text, stat: 'wits', dc: 0, win, fail}];
+  if (tile.kind === 'rest') return {...base, choices: oneChoice('rest', 'Take a rest', {text: 'You sleep like the dead, which is fitting. Wounds close and poisons fade.', rest: true}, {text: ''})};
+  if (tile.kind === 'boss') return {...base, enemies: scaleEnemies(tile.enemies, n)};
+  if (tile.kind === 'loot') {
+    const item = from('loot', LOOT);
+    return {...base, title: item.name, text: `${tile.text} ${item.text}`, choices: oneChoice('take', 'Take it', {...item.effect, item: item.id}, item.effect)};
+  }
+  const pool = tile.pool || (tile.kind === 'combat' ? 'encounters' : tile.kind === 'hazard' ? 'hazards' : 'events');
+  const name = pool !== 'encounters' && roll(`${seed}|complication`, 6) === 1 ? 'complications' : pool;
+  const deck = {encounters: ENCOUNTERS, hazards: HAZARDS, events: EVENTS, complications: COMPLICATIONS}[name];
+  const card = from(name, deck), scene = {...card, tile: tile.id, text: `${tile.text} ${card.text}`};
+  if (scene.enemies) scene.enemies = scaleEnemies(card.enemies, n);
+  return scene;
+}
+
+function enter(camp, room){
+  camp.scene = drawScene(camp, room);
+  camp.combat = !!camp.scene.enemies?.length;
+  camp.phase = 'scene';
+  camp.log = [];
+}
+
+function newCampaign(room, picks){
+  const players = Object.keys(picks), taken = new Set();
+  if (players.length < 2 || players.length > 12) throw new Error('Barcadia is for 2 to 12 players.');
+  const party = {};
+  for (const p of players) {
+    const h = HEROES.find(x => x.id === picks[p]);
+    if (!h) throw new Error(`Unknown hero: ${picks[p]}`);
+    if (taken.has(h.id)) throw new Error(`${h.name} is already taken.`);
+    if (h.forPlayer && h.forPlayer !== p) throw new Error(`${h.name} belongs to ${h.forPlayer}.`);
+    taken.add(h.id);
+    party[p] = {hero: h.id, hp: h.hp, maxHp: h.hp, mana: h.id === 'carrion-warlock' ? BASE_MANA : 0, shield: 0, status: [], cd: {}, items: [], bite: null};
+  }
+  const camp = {room, chapter: 1, step: 1, path: [CHAPTERS[0].tiles[0]], party, scene: null, phase: 'scene', log: [], combat: false, gold: 0};
+  enter(camp, room);
+  return camp;
+}
+
+// Tiles the party can walk to next (more than one means they vote).
+const branchOptions = camp => { const t = tileOf(camp); return camp.phase === 'over' || t.kind === 'boss' ? [] : t.next; };
+
+function nextStep(input, vote, room = input.room){
+  const camp = clone(input), tile = tileOf(camp);
+  if (tile.id === CHAPTERS[camp.chapter - 1].boss) {
+    if (camp.chapter >= CHAPTERS.length) { camp.phase = 'over'; camp.won = true; return camp; }
+    camp.chapter++; camp.step = 1; camp.path = [CHAPTERS[camp.chapter - 1].tiles[0]];
+  } else {
+    const id = tile.next.includes(vote) ? vote : tile.next[roll(`${room}|${camp.chapter}|${camp.step}|branch`, tile.next.length) - 1];
+    camp.path.push(id); camp.step++;
+  }
+  enter(camp, room);
+  return camp;
+}
+
+// After a wipe: back to the start of the chapter at half HP.
+function retryChapter(input){
+  const camp = clone(input);
+  for (const m of Object.values(camp.party)) {
+    m.hp = Math.ceil(m.maxHp / 2); m.status = []; m.bite = null; m.shield = 0; m.cd = {}; delete m.buff; delete m.thorns;
+    if (m.hero === 'carrion-warlock') m.mana = Math.max(m.mana, BASE_MANA);
+  }
+  camp.step = 1; camp.path = [CHAPTERS[camp.chapter - 1].tiles[0]]; delete camp.won;
+  enter(camp, camp.room);
+  return camp;
 }
