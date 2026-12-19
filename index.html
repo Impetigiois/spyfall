@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#24101a;--panel:#35192a;--line:#5c3348;--text:#fbefd9;--dim:#d3b5ae;--gold:#ffb627;--teal:#35c4b0;--red:#e4533a;--pink:#f27ca2;--blue:#6aa8f7;--lime:#b5d455;--g:var(--gold);--ink:#24101a;--display:"Alfa Slab One",Georgia,serif}
 body[data-game=spy]{--g:var(--red)}body[data-game=wave]{--g:var(--teal)}body[data-game=trivia]{--g:var(--blue)}
-body[data-game=lyric]{--g:var(--pink)}body[data-game=wyr]{--g:var(--lime)}body[data-game=cards]{--g:var(--gold)}body[data-game=cah]{--g:#b7a1ff}body[data-game=likely]{--g:#ff8a3d}body[data-game=paranoia]{--g:#8fdcf0}body[data-game=cham]{--g:#5fd38a}
+body[data-game=lyric]{--g:var(--pink)}body[data-game=wyr]{--g:var(--lime)}body[data-game=cards]{--g:var(--gold)}body[data-game=cah]{--g:#b7a1ff}body[data-game=likely]{--g:#ff8a3d}body[data-game=paranoia]{--g:#8fdcf0}body[data-game=cham]{--g:#5fd38a}body[data-game=bar]{--g:#e0a030}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;font:16px/1.5 Figtree,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
 main{max-width:460px;margin:auto;padding:18px 16px 48px}
@@ -21,7 +21,7 @@ h2{font:400 23px/1.3 var(--display)}
 header p,small,#roominfo,#info,#waiting{color:var(--dim)}
 header p{margin:8px 0 0}
 #status{text-align:center;color:var(--gold);margin:0}
-#join,#spy,#wave,#trivia,#lyric,#wyr,#cah,#likely,#paranoia,#cham{background:var(--panel);border-radius:8px 8px 22px 22px;border-top:8px solid var(--g);padding:18px}
+#join,#spy,#wave,#trivia,#lyric,#wyr,#cah,#likely,#paranoia,#cham,#bar{background:var(--panel);border-radius:8px 8px 22px 22px;border-top:8px solid var(--g);padding:18px}
 #lobby,#game{text-align:center}
 label{display:block;margin:4px 0 6px;font-weight:800}
 input,select,button{font:inherit;width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
@@ -38,7 +38,7 @@ button:disabled{cursor:default}
 .tile small{display:block;margin-top:5px;font:600 13px/1.35 Figtree,sans-serif;color:var(--ink)}
 [data-game=spy].tile{--c:var(--red)}[data-game=wave].tile{--c:var(--teal)}[data-game=trivia].tile{--c:var(--blue)}
 [data-game=cah].tile{--c:#b7a1ff}[data-game=likely].tile{--c:#ff8a3d}[data-game=paranoia].tile{--c:#8fdcf0}[data-game=cham].tile{--c:#5fd38a}
-[data-game=lyric].tile{--c:var(--pink)}[data-game=wyr].tile{--c:var(--lime)}[data-game=cards].tile{--c:var(--gold)}
+[data-game=bar].tile{--c:#e0a030}[data-game=lyric].tile{--c:var(--pink)}[data-game=wyr].tile{--c:var(--lime)}[data-game=cards].tile{--c:var(--gold)}
 #here{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
 .chip{background:var(--panel);border-radius:99px;padding:6px 14px;font-weight:600}
 .chip::before{content:"●";color:var(--teal);margin-right:6px}
@@ -75,6 +75,41 @@ button:disabled{cursor:default}
 .clip span{position:absolute;left:8px;right:8px;bottom:8px;background:#24101ae6;border-radius:8px;padding:6px 10px;font-size:14px}
 iframe.clip{display:block}
 #cliplink{display:inline-block;color:var(--dim);font-size:13px;padding:6px}
+
+#bar{background:#2a1a10;border-radius:8px 8px 22px 22px;border-top:8px solid var(--g);padding:16px;box-shadow:inset 0 0 60px #0008}
+#bar small{color:#d9c39a}
+.parch{background:#ead9b0;color:#2b1b0f;border-radius:6px;padding:14px 16px;margin:0 0 12px;font-family:Georgia,"Palatino Linotype",serif;box-shadow:inset 0 0 36px #8a5a2a66,0 4px 0 #0007}
+.parch h2{margin:0 0 8px;font:400 22px/1.25 var(--display);color:#5a2410}
+.parch p{margin:0 0 8px;white-space:pre-wrap}
+.parch small{color:#5b4026}
+#barhead{margin:0 0 6px;color:var(--g);font-weight:800;text-align:center}
+.foe{margin:8px 0}.foe.dead{opacity:.45;text-decoration:line-through}
+.hpbar{height:9px;border-radius:99px;background:#0007;overflow:hidden;margin:4px 0}
+.hpbar i{display:block;height:100%;background:#c8412b}
+.foe .hpbar{background:#2b1b0f33}
+#barparty{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px;text-align:left}
+.sheet{background:#3a2517;border:2px solid #5d3c24;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.35}
+.sheet.mine{border-color:var(--g)}.sheet.down{opacity:.55}
+.sheet b,.sheet small{display:block}
+.sheet .mana{color:#9fe0ff}
+.sheet .scar,.sheet .pois{color:#ff9d7a;font-weight:600}
+.sheet .twinnote,.twinnote{color:var(--g);font-weight:800}
+#baractions{text-align:left}
+#baractions .opt{background:#3a2517;border-color:#5d3c24}
+#baractions .opt b,#baractions .opt small{display:block}
+#baractions .opt.pick{border-color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+#baractions .opt:disabled{opacity:.4}
+.subrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.subrow .opt{padding:10px;margin-bottom:0;text-align:center}
+.sub{margin:10px 0 6px;font-weight:800;color:var(--g)}
+#barheroes{display:grid;gap:8px}
+#barheroes .opt{background:#3a2517;border-color:#5d3c24;text-align:left}
+#barheroes .opt b,#barheroes .opt small{display:block}
+#barheroes .opt.pick{border-color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}
+#barheroes .opt:disabled{opacity:.35}
+#barlog p{margin:0 0 6px;font-size:14px}
+#barpicked{white-space:pre-wrap;margin:10px 0}
+#barstatus{color:#d9c39a;margin:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -106,6 +141,7 @@ iframe.clip{display:block}
     <button class="tile" data-game="likely"><i>👑</i><span>Most Likely To<small>Vote for a friend. See results at once.</small></span></button>
     <button class="tile" data-game="paranoia"><i>👀</i><span>Paranoia<small>A secret question. A coin decides.</small></span></button>
     <button class="tile" data-game="cham"><i>🦎</i><span>Chameleon<small>One of you is faking it. 3+ players.</small></span></button>
+    <button class="tile" data-game="bar"><i>🍺</i><span>Barcadia<small>18+ co-op campaign. Heroes, tiles, dice.</small></span></button>
     <button class="tile" data-game="cards"><i>💬</i><span>Conversation Cards<small>Just talk. No scores, no winners.</small></span></button>
   </div>
   <p id="waiting">Waiting for Curtis to pick a game…</p>
@@ -201,10 +237,37 @@ iframe.clip{display:block}
       <div id="words"></div>
       <p id="chboard"></p>
     </div>
+    <div id="bar">
+      <div id="barpick">
+        <h2>Choose your hero</h2>
+        <p id="barpickhelp">Everyone picks a different hero. Then Curtis starts the campaign.</p>
+        <div id="barheroes"></div>
+        <p id="barpicked"></p>
+        <button id="barbegin" class="go">Begin the campaign</button>
+      </div>
+      <div id="barplay">
+        <p id="barhead"></p>
+        <div class="parch">
+          <h2 id="bartitle"></h2>
+          <p id="bartext"></p>
+          <div id="barenemies"></div>
+        </div>
+        <div id="barparty"></div>
+        <div id="baractions"></div>
+        <p id="barstatus"></p>
+        <div id="barhost" hidden>
+          <button id="barresolve" class="go">Resolve now</button>
+          <button id="barcontinue" class="go">Continue</button>
+          <button id="barretry" class="go">Retry chapter</button>
+        </div>
+        <div class="parch" id="barlogbox"><div id="barlog"></div></div>
+      </div>
+    </div>
   </div>
 
   <div id="host" hidden>
     <button id="next" class="go">Next round for everyone</button>
+    <button id="barnew" hidden>Start a new campaign</button>
     <button id="menu">Pick a different game</button>
   </div>
 
@@ -217,13 +280,17 @@ iframe.clip{display:block}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
-<script src="trivia.js?v=3"></script>
-<script src="songs.js?v=3"></script>
-<script src="wyr.js?v=3"></script>
-<script src="cah.js?v=3"></script>
-<script src="likely.js?v=3"></script>
-<script src="chameleon.js?v=3"></script>
-<script src="quotes.js?v=3"></script>
+<script src="trivia.js?v=4"></script>
+<script src="songs.js?v=4"></script>
+<script src="wyr.js?v=4"></script>
+<script src="cah.js?v=4"></script>
+<script src="likely.js?v=4"></script>
+<script src="chameleon.js?v=4"></script>
+<script src="quotes.js?v=4"></script>
+<script src="barcadia-heroes.js?v=4"></script>
+<script src="barcadia-story.js?v=4"></script>
+<script src="barcadia-cards.js?v=4"></script>
+<script src="barcadia.js?v=4"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -517,7 +584,7 @@ function wave(code, n, round, turn){
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
 // Raise VERSION (and the ?v= on the scripts above) with every change, so old phones reload.
-const VERSION = 3;
+const VERSION = 4;
 const BROKER = 'wss://broker.emqx.io:8084/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena'];
 const $ = id => document.getElementById(id);
@@ -627,7 +694,9 @@ function render(){
   $('sitout').hidden = seat >= 0;
   $('play').hidden = seat < 0;
   $('host').hidden = !host();
-  for (const g of ['spy','wave','trivia','lyric','wyr','cah','likely','paranoia','cham']) $(g).hidden = g !== game;
+  for (const g of ['spy','wave','trivia','lyric','wyr','cah','likely','paranoia','cham','bar']) $(g).hidden = g !== game;
+  $('next').hidden = game === 'bar';
+  $('barnew').hidden = game !== 'bar' || !state.camp;
   if (seat < 0) return;
   if (game === 'spy') spyView(seat);
   if (game === 'wave') waveView();
@@ -638,6 +707,7 @@ function render(){
   if (game === 'likely') likelyView();
   if (game === 'paranoia') paranoiaView();
   if (game === 'cham') chamView();
+  if (game === 'bar') barView(seat);
 }
 
 // Clips play in YouTube's own player, and only when someone taps.
@@ -912,14 +982,240 @@ function triviaView(){
   $('board').textContent = 'Scores: ' + players.map(p => `${p} ${scores[p] || 0}`).join(' · ');
 }
 
+
+// ---- Barcadia: the campaign screens. The rules live in barcadia.js; Curtis's phone resolves rounds. ----
+const BAR_STATS = {might: 'Might', wits: 'Wits', charm: 'Charm', nerve: 'Nerve'};
+let barDraft = {}, barRan = '', barCamp = null;
+function barEl(tag, cls, text){
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const barLeft = ms => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+// Chase's twin stays a secret until the first fight starts, so nothing may name it before then.
+const barSecret = camp => !(camp && camp.combat);
+const barClass = (h, camp) => h.id === 'twins' && barSecret(camp) ? 'Conjoined twins' : h.cls;
+const barAbilityText = (h, a, camp) => a.twin && barSecret(camp) ? 'A trick from one of the twins. Which one is in charge decides whether it works.' : a.text;
+
+function barPick(){
+  const players = state.players, picks = players.map(p => answerOf(p)?.hero), mine = answerOf(me)?.hero;
+  const takenBy = id => players.find(p => p !== me && answerOf(p)?.hero === id);
+  $('barheroes').replaceChildren(...HEROES.filter(h => !h.forPlayer || h.forPlayer === me).map(h => {
+    const b = barEl('button', 'opt' + (h.id === mine ? ' pick' : '')), by = takenBy(h.id);
+    b.append(barEl('b', '', h.name), barEl('small', '', `${barClass(h, null)} · ${h.hp} HP`), barEl('small', '', h.blurb),
+      barEl('small', '', h.abilities.map(a => a.name).join(' · ')));
+    if (by) b.append(barEl('small', '', 'Taken by ' + by));
+    b.disabled = !!by;
+    b.onclick = () => send('answer/' + me, {round: state.round, pick: {hero: h.id}});
+    return b;
+  }));
+  $('barpicked').textContent = players.map((p, i) => `${p}: ${picks[i] ? HEROES.find(h => h.id === picks[i]).name : 'choosing…'}`).join('\n');
+  const ready = picks.every(Boolean) && new Set(picks).size === picks.length;
+  $('barbegin').hidden = !host();
+  $('barbegin').disabled = !ready;
+}
+
+function barSheet(player){
+  const m = barCamp.party[player], h = heroOf(m), box = barEl('div', 'sheet' + (m.hp <= 0 ? ' down' : '') + (player === me ? ' mine' : ''));
+  const bar = barEl('div', 'hpbar'), fill = barEl('i');
+  fill.style.width = Math.round(100 * m.hp / m.maxHp) + '%';
+  bar.append(fill);
+  box.append(barEl('b', '', player + (player === me ? ' (you)' : '')), barEl('small', '', h.name), bar, barEl('small', '', `${m.hp} / ${m.maxHp} HP`));
+  if (h.id === 'carrion-warlock') box.append(barEl('small', 'mana', `Soul Mana ${m.mana}`));
+  if (m.hp <= 0) box.append(barEl('small', '', 'Down'));
+  if (m.status.includes('poisoned')) box.append(barEl('small', 'pois', '☠ Poisoned. Take a rest.'));
+  if (m.bite) {
+    const scar = barEl('small', 'scar', '🩹 Bite scar. Rest within '), t = barEl('span', '', barLeft(m.bite.until - Date.now()));
+    t.dataset.until = m.bite.until;
+    scar.append(t);
+    box.append(scar);
+  }
+  if (m.status.includes('hidden')) box.append(barEl('small', '', 'Hidden'));
+  if (m.buff) box.append(barEl('small', '', `Buffed +${m.buff.bonus} (${m.buff.rounds} rounds)`));
+  return box;
+}
+
+function barPickOf(d){
+  const o = {act: d.act};
+  if (d.act === 'grave-call') { o.beast = d.beast; if (d.foe) o.foe = d.foe; if (d.consume) o.consume = true; }
+  else if (d.act === 'plague-mend') { o.beast = d.beast || 'rat'; o.target = d.ally || me; }
+  else if (d.ally) o.target = d.ally;
+  else if (d.foe) o.target = d.foe;
+  return o;
+}
+
+function barCombat(box, camp){
+  const m = camp.party[me], h = heroOf(m), foes = aliveEnemies(camp), round = state.round;
+  if (barDraft.round !== round) barDraft = {round};
+  const d = barDraft, locked = answerOf(me), cur = d.act ?? locked?.act;
+  const who = h.id === 'twins' ? twinWho(room, round, me) : null;
+  if (who) box.append(barEl('p', 'twinnote', `The ${who} has the wheel this round.`));
+  const legal = legalActions(camp, me).map(x => x.act);
+  const options = [
+    {id: 'attack', name: 'Attack', text: 'A basic strike: 1d6 plus your Might.'},
+    {id: 'defend', name: 'Defend', text: 'Take half damage this round.'},
+    ...h.abilities.map(a => ({id: a.id, a, text: barAbilityText(h, a, camp),
+      name: a.name + (a.cost ? ` · ${a.cost} Soul Mana` : '') + (m.cd[a.id] > 0 ? ` · ready in ${m.cd[a.id]}` : '')}))];
+  for (const o of options) {
+    const b = barEl('button', 'opt' + (cur === o.id ? ' pick' : ''));
+    b.append(barEl('b', '', o.name), barEl('small', '', o.text));
+    b.disabled = !!o.a && (!legal.includes(o.id) || (!!o.a.twin && o.a.twin !== who));
+    b.onclick = () => { barDraft = {round, act: o.id}; render(); };
+    box.append(b);
+  }
+  const a = h.abilities.find(x => x.id === d.act);
+  const row = (title, items, key) => {
+    box.append(barEl('p', 'sub', title));
+    const r = barEl('div', 'subrow');
+    for (const it of items) {
+      const b = barEl('button', 'opt' + (d[key] === it.id ? ' pick' : ''), it.label);
+      b.disabled = !!it.off;
+      b.onclick = () => { barDraft = {...d, [key]: it.id}; render(); };
+      r.append(b);
+    }
+    box.append(r);
+  };
+  if (d.act === 'grave-call') row('Which beast?', ['wolf', 'owl', 'bear', 'manatee'].map(id => ({id, label: `${id} · ${BEAST_COST[id]}`, off: BEAST_COST[id] > m.mana})), 'beast');
+  if (d.act === 'plague-mend') row('Which dead creature?', ['rat', 'bat', 'crow'].map(id => ({id, label: `${id} · +${PLAGUE_HEAL[id]} HP`})), 'beast');
+  if (d.act && (d.act === 'attack' || a?.target === 'enemy') && foes.length > 1) row('Target', foes.map(e => ({id: e.id, label: e.name})), 'foe');
+  if (a?.target === 'ally') row('Who?', Object.keys(camp.party).map(p => ({id: p, label: p})), 'ally');
+  if (d.act === 'grave-call') row('Devour the soul if it falls?', [{id: true, label: 'Yes, feed'}, {id: false, label: 'No'}], 'consume');
+  if (d.act) {
+    const need = (d.act === 'grave-call' && !d.beast) || (a?.target === 'ally' && d.act !== 'plague-mend' && !d.ally);
+    const go = barEl('button', 'go', locked ? 'Change my action' : 'Lock in');
+    go.disabled = need;
+    go.onclick = () => send('answer/' + me, {round, pick: barPickOf(d)});
+    box.append(go);
+  }
+  if (locked) box.append(barEl('p', '', 'You are locked in. Tap another action to change it.'));
+}
+
+function barChoices(box, camp){
+  const h = heroOf(camp.party[me]), locked = answerOf(me), round = state.round;
+  for (const c of camp.scene.choices) {
+    const lie = !!c.lie && h.id === 'uthred', b = barEl('button', 'opt' + (locked?.act === c.id ? ' pick' : ''));
+    b.append(barEl('b', '', c.text), barEl('small', '', BAR_STATS[c.stat] + (lie ? ' · Uthred cannot lie' : '')));
+    b.disabled = lie;
+    b.onclick = () => send('answer/' + me, {round, pick: {act: c.id}});
+    box.append(b);
+  }
+}
+
+function barVote(box, camp){
+  const locked = answerOf(me), round = state.round;
+  box.append(barEl('p', 'sub', 'Where do you go next?'));
+  for (const id of branchOptions(camp)) {
+    const tile = TILES.find(t => t.id === id), b = barEl('button', 'opt' + (locked?.act === id ? ' pick' : ''));
+    b.append(barEl('b', '', tile.title), barEl('small', '', `${state.players.filter(p => answerOf(p)?.act === id).length} vote(s)`));
+    b.onclick = () => send('answer/' + me, {round, pick: {act: id}});
+    box.append(b);
+  }
+}
+
+function barView(seat){
+  const real = state.camp;
+  $('barpick').hidden = !!real;
+  $('barplay').hidden = !real;
+  if (!real) { barCamp = null; return barPick(); }
+  const camp = expirePlague(real, Date.now());
+  if (host() && JSON.stringify(camp.party) !== JSON.stringify(real.party)) { state = {...state, camp}; save({camp}); }
+  barCamp = camp;
+  const ch = CHAPTERS[camp.chapter - 1], tile = tileOf(camp), phase = camp.phase;
+  $('barhead').textContent = `Chapter ${camp.chapter} of ${CHAPTERS.length} · ${ch.title} · Gold ${camp.gold || 0}`;
+  let title = camp.scene.title, text = camp.scene.text;
+  if (phase === 'scene' && camp.step === 1) text = ch.intro + '\n\n' + text;
+  if (phase === 'result' && tile.kind === 'boss') text = ch.outro;
+  if (phase === 'vote') { title = 'The road splits'; text = 'The party catches its breath and argues about which way to go.'; }
+  if (phase === 'over') {
+    title = camp.won ? 'Last call' : 'Everybody is down';
+    text = camp.won ? 'The brass bell hangs above the bar again. Every ghost in Barcadia sits back down, and the first round is on the house.'
+      : 'The party lies in the sawdust. The bartender sighs, sweeps you into a corner and says to try again.';
+  }
+  $('bartitle').textContent = title;
+  $('bartext').textContent = text;
+  const foes = phase === 'scene' || phase === 'result' ? camp.scene.enemies || [] : [];
+  $('barenemies').replaceChildren(...foes.map(e => {
+    const box = barEl('div', 'foe' + (e.hp <= 0 ? ' dead' : '')), bar = barEl('div', 'hpbar'), fill = barEl('i');
+    fill.style.width = Math.round(100 * e.hp / e.maxHp) + '%';
+    bar.append(fill);
+    box.append(barEl('b', '', e.name), bar, barEl('small', '', `${e.hp} / ${e.maxHp} HP · armor ${e.ac}`));
+    return box;
+  }));
+  $('barparty').replaceChildren(...Object.keys(camp.party).map(barSheet));
+  const box = $('baractions'), mine = camp.party[me], living = aliveMembers(camp), waiting = living.filter(p => !answerOf(p));
+  box.replaceChildren();
+  if (!mine) box.append(barEl('p', '', 'This campaign started without you. Ask Curtis for a new campaign.'));
+  else if (phase === 'scene' || phase === 'vote') {
+    if (mine.hp <= 0) box.append(barEl('p', '', 'You are down. Watch, heckle, and hope somebody has a bite to spare.'));
+    else if (phase === 'vote') barVote(box, camp);
+    else if (camp.scene.enemies?.length) barCombat(box, camp);
+    else barChoices(box, camp);
+  }
+  $('barstatus').textContent = phase === 'scene' || phase === 'vote'
+    ? (waiting.length ? `Waiting on: ${waiting.join(', ')}` : 'Everyone is ready.')
+    : phase === 'result' ? 'The scene is over.' : '';
+  $('barlog').replaceChildren(...(phase === 'vote' ? [] : camp.log).map(line => barEl('p', '', '🎲 ' + line)));
+  $('barlogbox').hidden = !$('barlog').children.length;
+  $('barhost').hidden = !host();
+  $('barresolve').hidden = !(phase === 'scene' || phase === 'vote');
+  $('barcontinue').hidden = phase !== 'result';
+  $('barretry').hidden = !(phase === 'over' && !camp.won);
+  if (host() && (phase === 'scene' || phase === 'vote') && living.length && !waiting.length) barResolve(false);
+}
+
+// Curtis's phone only. The dice are seeded from room and round, so a reload or a second tap gives the same result.
+function barResolve(force){
+  const camp = expirePlague(state.camp, Date.now()), key = `${room}|${state.round}|${camp.phase}`;
+  if (!force && barRan === key) return;
+  barRan = key;
+  const living = aliveMembers(camp), seed = `${room}|${state.round}`;
+  if (camp.phase === 'vote') {
+    const options = branchOptions(camp), votes = {};
+    for (const p of living) { const a = answerOf(p); if (a && options.includes(a.act)) votes[p] = a.act; }
+    return save({camp: nextStep(camp, branchWinner(votes, options, seed), room), round: state.round + 1});
+  }
+  const picks = {};
+  for (const p of living) picks[p] = answerOf(p) || {act: 'defend'};
+  save({camp: resolveRound(camp, picks, seed, Date.now()).camp, round: state.round + 1});
+}
+$('barresolve').onclick = () => barResolve(true);
+$('barcontinue').onclick = () => {
+  const camp = expirePlague(state.camp, Date.now()), options = branchOptions(camp);
+  save({camp: options.length > 1 ? {...camp, phase: 'vote', log: []} : nextStep(camp, options[0] || null, room), round: state.round + 1});
+};
+$('barretry').onclick = () => save({camp: retryChapter(expirePlague(state.camp, Date.now())), round: state.round + 1});
+$('barnew').onclick = () => { if (confirm('Throw away this campaign and start a new one?')) save({camp: null, round: state.round + 1}); };
+$('barbegin').onclick = () => {
+  const picks = {};
+  for (const p of state.players) picks[p] = answerOf(p)?.hero;
+  try { save({camp: newCampaign(room, picks), revealed: false, round: state.round + 1}); }
+  catch (e) { alert(e.message); }
+};
+// Keep the bite countdowns ticking, and let Curtis's phone turn an expired bite into poison.
+setInterval(() => {
+  const now = Date.now();
+  let expired = false;
+  document.querySelectorAll('[data-until]').forEach(t => {
+    const ms = +t.dataset.until - now;
+    t.textContent = barLeft(ms);
+    if (ms <= 0) expired = true;
+  });
+  if (expired && host() && state?.game === 'bar') render();
+}, 1000);
+
 // Only Curtis starts games and rounds.
 function start(game){
   const players = NAMES.filter(n => here[n]);
   if (players.length < 2) return alert('Wait for at least one more person to join.');
   if (game === 'cham' && players.length < 3) return alert('Chameleon needs at least 3 players.');
+  if (game === 'bar' && players.length > 12) return alert('Barcadia seats 12 players at most. Someone will have to leave the room.');
   const turns = {...state?.turns, [game]: (state?.turns?.[game] || 0) + 1};
   const cah = game === 'cah' ? dealCah(players, state?.cah) : state?.cah || null;
-  send('state', {v: VERSION, game, players, turns, turn: turns[game], cah, round: (state?.round || 0) + 1, revealed: false, guess: 50,
+  send('state', {v: VERSION, game, players, turns, turn: turns[game], cah, camp: state?.camp || null, round: (state?.round || 0) + 1, revealed: false, guess: 50,
     total: state?.total || 0, crowns: state?.crowns || {}, wins: state?.wins || {}, scores: state?.scores || {}, songs: state?.songs || {}});
 }
 
