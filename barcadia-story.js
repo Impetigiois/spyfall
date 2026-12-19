@@ -108,7 +108,7 @@ const BUILT = [
   chapter(6, 'dry-county', 'The Dry County',
     'Past the harbor lies the Dry County, a burnt, cracked desert where every bar ran out of beer a hundred years ago and no one has forgiven the sky. Dust devils wear the faces of thirsty drunks. Somewhere out here is a hideout.',
     'Dolores spins down into a harmless cloud of dust and then, with a sigh, a faint scent of lime. The mountains ahead are capped by a white-roofed monastery.',
-    [foe('dolores', 'Dust Devil Dolores', 130, 7, 14, 3), foe('dust-a', 'Dust Imp', 20, 4, 13), foe('dust-b', 'Dust Imp', 20, 4, 13)], [
+    [foe('dolores', 'Dust Devil Dolores', 125, 6, 14, 3), foe('dust-a', 'Dust Imp', 20, 4, 13), foe('dust-b', 'Dust Imp', 20, 4, 13)], [
     ['The Last Oasis Bar', 'A shack in the middle of nowhere promises "ICE COLD BEER." The sign is faded. The bartender is a cactus.'],
     ['Thirsty Bandits', 'A gang of bandits who have not seen a drink in three years emerge from the rocks. They would very much like yours.'],
     ['The Mirage', 'A shimmering bar appears ahead, complete with a neon sign and a bartender waving you in. It is not real. It is also very, very convincing.'],
@@ -125,7 +125,7 @@ const BUILT = [
   chapter(7, 'sober-monastery', 'The Monastery of Perpetual Water',
     'High in the mountains stands the Monastery of Perpetual Water, home of the Sober Cult. Its monks believe the dead should stay dead and the living should drink nothing stronger than tea. They have the bell. They have chanting. They have a great deal of herbal tea.',
     'Abbot Sobrius lowers his staff. "Perhaps," he says at last, "a single glass is not the end of the world." Behind his chair a trapdoor drops toward a cold, white glow.',
-    [foe('sobrius', 'Abbot Sobrius', 145, 7, 15, 3), foe('monk-a', 'Teetotal Monk', 22, 5, 13), foe('monk-b', 'Teetotal Monk', 22, 5, 13)], [
+    [foe('sobrius', 'Abbot Sobrius', 135, 6, 14, 3), foe('monk-a', 'Teetotal Monk', 22, 4, 13), foe('monk-b', 'Teetotal Monk', 22, 4, 13)], [
     ['The Mountain Pass', 'A monk with a clipboard checks you in at the gate, with a smile. "No spirits beyond this point," he says, and he has no idea how literal that is.'],
     ['The Tea Ceremony', 'A line of monks serves tea with the focus of a surgeon. Refusing is rude. Accepting means three hours of silent contemplation.'],
     ['The Sacred Staircase', 'A thousand steps of slippery marble climb into the mist. Each step has a carved motto about moderation, and the motto is moving.'],
@@ -142,7 +142,7 @@ const BUILT = [
   chapter(8, 'walk-in-freezer', 'The Walk-In Freezer',
     'Beneath the monastery lies a vast, frozen vault: the Walk-In Freezer of the gods, where the world\'s oldest ice and its coldest secrets are kept. The thief was here. The air is so cold even the ghosts have goosebumps.',
     'The Glacial Barkeep cracks, and shatters, and melts into a river of the finest vodka you have ever smelled. At the far end of the vault, a spiral staircase of ice descends into impossible light.',
-    [foe('barkeep', 'The Glacial Barkeep', 160, 8, 15, 3), foe('ice-a', 'Frost Wisp', 22, 5, 14), foe('ice-b', 'Frost Wisp', 22, 5, 14)], [
+    [foe('barkeep', 'The Glacial Barkeep', 145, 7, 14, 3), foe('ice-a', 'Frost Wisp', 22, 4, 13), foe('ice-b', 'Frost Wisp', 22, 4, 13)], [
     ['The Frozen Door', 'A heavy steel door crusted with frost swings shut behind you. A sign above reads: "IF YOU CAN READ THIS, THE LIGHT IS STILL ON."'],
     ['Icicle Ambush', 'Spears of ice hang from the ceiling, and they begin, one at a time, to fall. Some of them aim.'],
     ['The Slippery Slope', 'A glassy ramp curves down into the dark. There are skid marks, a lost boot and a note from a previous visitor that says only "AAAAAAA."'],
@@ -159,7 +159,7 @@ const BUILT = [
   chapter(9, 'last-glass', 'The Bottom of the Last Glass',
     'The staircase ends at a cellar of impossible size: shelves of bottled souls, glowing in rows that vanish into the distance. At its center sits a velvet armchair, and in the chair sits the thief with the bell, finally, calmly, waiting to be found.',
     'Malachar Quaff lowers his corkscrew. The bell rings, once, in your hands, and every ghost in Barcadia sits down at last. The bar stays open, the tab is settled, and the first round, as always, is yours.',
-    [foe('malachar', 'Malachar Quaff, Sommelier of Souls', 200, 9, 16, 3), foe('decanter-a', 'Living Decanter', 26, 6, 14), foe('decanter-b', 'Living Decanter', 26, 6, 14)], [
+    [foe('malachar', 'Malachar Quaff, Sommelier of Souls', 170, 8, 15, 3), foe('decanter-a', 'Living Decanter', 24, 5, 13), foe('decanter-b', 'Living Decanter', 24, 5, 13)], [
     ['The Wine Cellar of Souls', 'Row upon row of bottled souls, each with a vintage and a tasting note. The labels read "bold," "smoky" and, on one, "terrified."'],
     ['The Tasting Room', 'A long table is set for a tasting. Seat cards bear your names, and the glasses are already poured. It would be rude to refuse.'],
     ['The Cork Avalanche', 'A shelf of old corks gives way, a million little plugs rolling downhill like a very small, very rude flood.'],
