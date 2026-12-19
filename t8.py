@@ -67,7 +67,7 @@ def test_named_four(p):
     errs = []
     b, c, pages = phones(p, NAMES4, errs)
     cur, sad, ada, cha = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     check('only Chase can pick the Twins', hero_btn(cur, 'The Twins').count() == 0 and hero_btn(cha, 'The Twins').count() == 1)
     check('hero select never names the twin species', not SECRET(cha.inner_text('#bar')), cha.inner_text('#barheroes')[:0])
     pick_heroes(pages, NAMES4, NAMED)
@@ -86,7 +86,7 @@ def test_adam_lie(p):
     errs = []
     b, c, pages = phones(p, NAMES4, errs)
     cur, sad, ada, cha = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     pick_heroes(pages, NAMES4, NAMED); begin(cur)
     # Put the party into a tile that has a lying choice for Adam.
     cur.evaluate("""() => { const camp = JSON.parse(JSON.stringify(state.camp));
@@ -104,7 +104,7 @@ def test_round_flow_and_reload(p):
     errs = []
     b, c, pages = phones(p, NAMES4, errs)
     cur, sad, ada, cha = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     pick_heroes(pages, NAMES4, NAMED); begin(cur)
     r0 = cur.evaluate('state.round')
     act_all(pages); cur.wait_for_timeout(500)
@@ -124,7 +124,7 @@ def test_resolve_now(p):
     errs = []
     b, c, pages = phones(p, ['Curtis', 'Laura', 'Sam'], errs)
     cur, lau, sam = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     pick_heroes(pages, ['Curtis', 'Laura', 'Sam'], {'Curtis': 'Carrion Warlock'}); begin(cur)
     r0 = cur.evaluate('state.round')
     act_all([cur, lau]); cur.wait_for_timeout(400)
@@ -138,7 +138,7 @@ def test_wipe_and_plague(p):
     errs = []
     b, c, pages = phones(p, ['Curtis', 'Laura'], errs)
     cur, lau = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     pick_heroes(pages, ['Curtis', 'Laura'], {'Curtis': 'Carrion Warlock'}); begin(cur)
     # A bite whose two hours ran out while nobody resolved anything.
     cur.evaluate("""() => { const camp = JSON.parse(JSON.stringify(state.camp)); camp.party.Laura.status.push('bitten'); camp.party.Laura.bite = {until: Date.now() - 1000}; save({camp}); }""")
@@ -160,7 +160,7 @@ def test_combat_screens(p):
     errs = []
     b, c, pages = phones(p, NAMES4, errs)
     cur, sad, ada, cha = pages
-    cur.click('[data-game=bar]'); cur.wait_for_timeout(300)
+    cur.evaluate("start('bar')"); cur.wait_for_timeout(300)
     pick_heroes(pages, NAMES4, NAMED); begin(cur)
     cur.evaluate("""() => { const camp = JSON.parse(JSON.stringify(state.camp)); camp.scene = JSON.parse(JSON.stringify(ENCOUNTERS.find(e => e.enemies.length > 1)));
       camp.combat = true; camp.phase = 'scene'; save({camp, round: state.round + 1}); }""")
@@ -190,7 +190,7 @@ def test_twelve(p):
     errs = []
     names = ['Curtis', 'Laura', 'Sadie', 'Chase', 'Kiarra', 'Socorro', 'Adam', 'Sam', 'Hannah', 'Peyton', 'The Spare', 'Layla']
     b, c, pages = phones(p, names, errs)
-    pages[0].click('[data-game=bar]'); pages[0].wait_for_timeout(500)
+    pages[0].evaluate("start('bar')"); pages[0].wait_for_timeout(500)
     pick_heroes(pages, names, NAMED); begin(pages[0])
     check('twelve heroes, all distinct', pages[0].evaluate("new Set(Object.values(state.camp.party).map(m => m.hero)).size") == 12)
     r0 = pages[0].evaluate('state.round')
@@ -206,7 +206,7 @@ def test_thirteen(p):
     b, c, pages = phones(p, names, errs)
     msgs = []
     pages[0].on('dialog', lambda d: (msgs.append(d.message), d.accept()))
-    pages[0].click('[data-game=bar]'); pages[0].wait_for_timeout(400)
+    pages[0].evaluate("start('bar')"); pages[0].wait_for_timeout(400)
     check('13 players are refused', any('12' in m for m in msgs) and pages[0].evaluate('state?.game') != 'bar', msgs)
     b.close()
 
