@@ -11,7 +11,7 @@
 <style>
 :root{--bg:#24101a;--panel:#35192a;--line:#5c3348;--text:#fbefd9;--dim:#d3b5ae;--gold:#ffb627;--teal:#35c4b0;--red:#e4533a;--pink:#f27ca2;--blue:#6aa8f7;--lime:#b5d455;--g:var(--gold);--ink:#24101a;--display:"Alfa Slab One",Georgia,serif}
 body[data-game=spy]{--g:var(--red)}body[data-game=wave]{--g:var(--teal)}body[data-game=trivia]{--g:var(--blue)}
-body[data-game=lyric]{--g:var(--pink)}body[data-game=wyr]{--g:var(--lime)}body[data-game=cards]{--g:var(--gold)}body[data-game=cah]{--g:#b7a1ff}body[data-game=likely]{--g:#ff8a3d}body[data-game=paranoia]{--g:#8fdcf0}body[data-game=cham]{--g:#5fd38a}body[data-game=bar]{--g:#e0a030}
+body[data-game=lyric]{--g:var(--pink)}body[data-game=wyr]{--g:var(--lime)}body[data-game=cards]{--g:var(--gold)}body[data-game=cah]{--g:#b7a1ff}body[data-game=likely]{--g:#ff8a3d}body[data-game=paranoia]{--g:#8fdcf0}body[data-game=cham]{--g:#5fd38a}body[data-game=bar]{--g:#e0a030}body[data-game=gauntlet]{--g:var(--blue)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;font:16px/1.5 Figtree,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
 main{max-width:460px;margin:auto;padding:18px 16px 48px}
@@ -21,7 +21,7 @@ h2{font:400 23px/1.3 var(--display)}
 header p,small,#roominfo,#info,#waiting{color:var(--dim)}
 header p{margin:8px 0 0}
 #status{text-align:center;color:var(--gold);margin:0}
-#join,#spy,#wave,#trivia,#lyric,#wyr,#cah,#likely,#paranoia,#cham,#bar{background:var(--panel);border-radius:8px 8px 22px 22px;border-top:8px solid var(--g);padding:18px}
+#join,#spy,#wave,#trivia,#lyric,#wyr,#cah,#likely,#paranoia,#cham,#bar,#gauntlet{background:var(--panel);border-radius:8px 8px 22px 22px;border-top:8px solid var(--g);padding:18px}
 #lobby,#game{text-align:center}
 label{display:block;margin:4px 0 6px;font-weight:800}
 input,select,button{font:inherit;width:100%;padding:14px;margin-bottom:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text)}
@@ -42,7 +42,7 @@ button:disabled{cursor:default}
 .tile small{display:block;margin-top:5px;font:600 13px/1.35 Figtree,sans-serif;color:var(--ink)}
 [data-game=spy].tile{--c:var(--red)}[data-game=wave].tile{--c:var(--teal)}[data-game=trivia].tile{--c:var(--blue)}
 [data-game=cah].tile{--c:#b7a1ff}[data-game=likely].tile{--c:#ff8a3d}[data-game=paranoia].tile{--c:#8fdcf0}[data-game=cham].tile{--c:#5fd38a}
-[data-game=bar].tile{--c:#e0a030}[data-game=lyric].tile{--c:var(--pink)}[data-game=wyr].tile{--c:var(--lime)}[data-game=cards].tile{--c:var(--gold)}
+[data-game=bar].tile{--c:#e0a030}[data-game=gauntlet].tile{--c:var(--blue)}[data-game=mix].tile{--c:#ff8a3d}[data-game=lyric].tile{--c:var(--pink)}[data-game=wyr].tile{--c:var(--lime)}[data-game=cards].tile{--c:var(--gold)}
 #here{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
 .chip{background:var(--panel);border-radius:99px;padding:6px 14px;font-weight:600}
 .chip::before{content:"●";color:var(--teal);margin-right:6px}
@@ -114,6 +114,15 @@ iframe.clip{display:block}
 #barlog p{margin:0 0 6px;font-size:14px}
 #barpicked{white-space:pre-wrap;margin:10px 0}
 #barstatus{color:#d9c39a;margin:8px 0}
+#tghearts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+#tghead{color:var(--g);font-weight:800;margin:0 0 4px}
+#tgcat{color:var(--dim);margin:0 0 6px;white-space:pre-wrap}
+#tgq{white-space:pre-wrap}
+#tgbody .note{margin:8px 0;color:var(--dim)}
+#tgbody .line{margin:4px 0;text-align:left}
+.tgtrack{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--red));margin:14px 0}
+.tgtrack i{position:absolute;top:-6px;width:6px;height:26px;border-radius:4px;background:#fff;transform:translateX(-3px)}
+#tgbody input[type=range]{width:100%;margin:8px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -138,7 +147,8 @@ iframe.clip{display:block}
     <p>Pick a game to start for everyone:</p>
     <button class="tile" data-game="spy"><i>🕵️</i><span>Spyfall<small>Find the spy. Two players: guess the place.</small></span></button>
     <button class="tile" data-game="wave"><i>🎯</i><span>Wavelength<small>Read each other’s minds with one clue.</small></span></button>
-    <button class="tile" data-game="trivia"><i>🧠</i><span>Trivia<small>Pop culture, history, science, movie quotes.</small></span></button>
+    <button class="tile" data-game="gauntlet"><i>🧠</i><span>Trivia Gauntlet<small>Hearts, duels, and a speed round. Last one standing.</small></span></button>
+    <button class="tile" data-game="mix"><i>🎲</i><span>Random<small>A different game every round.</small></span></button>
     <button class="tile" data-game="lyric"><i>🎤</i><span>Finish the Lyric<small>Sing it, stop, and see who can finish.</small></span></button>
     <button class="tile" data-game="wyr"><i>🤔</i><span>Would You Rather<small>Pick a side, then defend it.</small></span></button>
     <button class="tile" data-game="cah"><i>🃏</i><span>Fill the Blank<small>Grown-up cards, childhood damage. Judge picks.</small></span></button>
@@ -241,6 +251,17 @@ iframe.clip{display:block}
       <div id="words"></div>
       <p id="chboard"></p>
     </div>
+    <div id="gauntlet">
+      <div id="tghearts"></div>
+      <p id="tghead"></p>
+      <p id="tgcat"></p>
+      <h2 id="tgq"></h2>
+      <div id="tgbody"></div>
+      <p id="tgstatus"></p>
+      <button id="tgreveal" class="go">Reveal now</button>
+      <button id="tgnext" class="go">Continue</button>
+    </div>
+
     <div id="bar">
       <div id="barpick">
         <h2>Choose your hero</h2>
@@ -284,17 +305,19 @@ iframe.clip{display:block}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js"></script>
-<script src="trivia.js?v=4"></script>
-<script src="songs.js?v=4"></script>
-<script src="wyr.js?v=4"></script>
-<script src="cah.js?v=4"></script>
-<script src="likely.js?v=4"></script>
-<script src="chameleon.js?v=4"></script>
-<script src="quotes.js?v=4"></script>
-<script src="barcadia-heroes.js?v=4"></script>
-<script src="barcadia-story.js?v=4"></script>
-<script src="barcadia-cards.js?v=4"></script>
-<script src="barcadia.js?v=4"></script>
+<script src="trivia.js?v=5"></script>
+<script src="hard.js?v=5"></script>
+<script src="gauntlet.js?v=5"></script>
+<script src="songs.js?v=5"></script>
+<script src="wyr.js?v=5"></script>
+<script src="cah.js?v=5"></script>
+<script src="likely.js?v=5"></script>
+<script src="chameleon.js?v=5"></script>
+<script src="quotes.js?v=5"></script>
+<script src="barcadia-heroes.js?v=5"></script>
+<script src="barcadia-story.js?v=5"></script>
+<script src="barcadia-cards.js?v=5"></script>
+<script src="barcadia.js?v=5"></script>
 <script>
 const LOCATIONS = `Airplane|Airport|Amusement Park|Aquarium|Arcade|Art Museum|Auto Repair Shop|Bakery|Bank|Barbershop
 Baseball Stadium|Beach|Bowling Alley|Brewery|Bus Station|Cabin|Campground|Candy Factory|Car Dealership|Car Wash
@@ -588,7 +611,7 @@ function wave(code, n, round, turn){
 function points(off){ return off <= 4 ? 4 : off <= 10 ? 3 : off <= 16 ? 2 : 0; }
 
 // Raise VERSION (and the ?v= on the scripts above) with every change, so old phones reload.
-const VERSION = 4;
+const VERSION = 5;
 const BROKER = 'wss://broker.emqx.io:8084/mqtt';
 const NAMES = ['Curtis','Laura','Sadie','Chase','Kiarra','Socorro','Adam','Sam','Hannah','Peyton','The Spare','Layla','Amelia','Selena'];
 const $ = id => document.getElementById(id);
@@ -688,7 +711,7 @@ function render(){
     document.querySelectorAll('#list .off').forEach(b => b.classList.remove('off'));
     scrollTo(0, 0);
   }
-  $('info').textContent = `Room ${room} · Round ${round} · You are ${me}`;
+  $('info').textContent = `Room ${room} · Round ${round} · You are ${me}` + (state.mix ? ' · Random mix' : '');
   const t = talk(room, n, round);
   const line = document.createElement(talkShown ? 'span' : 'b'), note = document.createElement('small');
   line.textContent = talkShown ? t.question : 'Not yet.';
@@ -698,8 +721,8 @@ function render(){
   $('sitout').hidden = seat >= 0;
   $('play').hidden = seat < 0;
   $('host').hidden = !host();
-  for (const g of ['spy','wave','trivia','lyric','wyr','cah','likely','paranoia','cham','bar']) $(g).hidden = g !== game;
-  $('next').hidden = game === 'bar';
+  for (const g of ['spy','wave','trivia','lyric','wyr','cah','likely','paranoia','cham','bar','gauntlet']) $(g).hidden = g !== game;
+  $('next').hidden = game === 'bar' || game === 'gauntlet';
   $('barnew').hidden = game !== 'bar' || !state.camp;
   if (seat < 0) return;
   if (game === 'spy') spyView(seat);
@@ -712,6 +735,7 @@ function render(){
   if (game === 'paranoia') paranoiaView();
   if (game === 'cham') chamView();
   if (game === 'bar') barView(seat);
+  if (game === 'gauntlet') tgView(seat);
 }
 
 // Clips play in YouTube's own player, and only when someone taps.
@@ -1211,15 +1235,152 @@ setInterval(() => {
   if (expired && host() && state?.game === 'bar') render();
 }, 1000);
 
+
+// ---- Trivia Gauntlet: the screens. The rules live in gauntlet.js; Curtis's phone reveals and advances. ----
+const TG_LEVEL = ['Warm-up', 'Easy', 'Hard', 'Brutal', 'Expert'];
+let tgRan = '', tgDial = 50;
+const tgSend = pick => send('answer/' + me, {round: state.round, pick});
+const tgOpt = (text, cls, disabled, onclick) => {
+  const b = barEl('button', 'opt' + (cls ? ' ' + cls : ''), text);
+  b.disabled = !!disabled;
+  if (onclick) b.onclick = onclick;
+  return b;
+};
+const tgTally = (picks, voters) => {
+  const n = {};
+  for (const v of voters) if (picks[v] != null) n[picks[v]] = (n[picks[v]] || 0) + 1;
+  return n;
+};
+
+function tgView(seat){
+  const tg = state.tg, round = state.round, body = $('tgbody'), lr = tg.last ? tg.last.round : round, lp = tg.last ? tg.last.picks : {};
+  const alive = tgAlive(tg), mineAlive = tg.hearts[me] > 0, req = tgRequired(tg), waiting = req.filter(p => answerOf(p) == null), pick = answerOf(me);
+  const note = text => body.append(barEl('p', 'note', text)), line = text => body.append(barEl('p', 'line', text));
+  $('tghearts').replaceChildren(...tgAll(tg).map(p => barEl('span', 'chip', `${p} ${tg.hearts[p] ? '❤️'.repeat(tg.hearts[p]) : '💀'}`)));
+  body.replaceChildren();
+  $('tgq').textContent = ''; $('tgcat').textContent = '';
+  let head = '', status = '', cont = '';
+  const scoreLine = () => 'Set scores: ' + alive.map(p => `${p} ${tg.sc[p] || 0}`).join(' · ');
+  const standings = () => { for (const p of tg.speed.everyone) line(`${p}: ${tg.speed.ok[p]} right · ${tg.speed.bad[p]} of ${TG.strikes} strikes${tg.speed.in.includes(p) ? '' : ' · OUT'}`); };
+
+  if (tg.phase === 'q' || tg.phase === 'qr') {
+    const q = tgQuestion(room, tg, tg.phase === 'q' ? round : lr), shown = tg.phase === 'qr', mine = shown ? lp[me] : pick;
+    head = `Set ${tg.set} · Question ${tg.qi + 1} of ${TG.perSet} · ${TG_LEVEL[tg.qi]}`;
+    $('tgcat').textContent = q.cat; $('tgq').textContent = q.q;
+    if (!mineAlive) note('You are out of hearts. Watch, then judge the duels.');
+    for (const o of q.options) body.append(tgOpt(o, (o === mine ? 'pick ' : '') + (shown && o === q.right ? 'right' : ''), shown || !mineAlive, () => tgSend(o)));
+    if (shown) { status = 'Got it right: ' + (alive.filter(p => lp[p] === q.right).join(', ') || 'nobody') + '\n' + scoreLine(); cont = tg.qi < TG.perSet - 1 ? 'Next question' : 'Who is in the duel?'; }
+    else status = waiting.length ? `Waiting on: ${waiting.join(', ')}` : '';
+  } else if (tg.phase === 'mgintro') {
+    const m = tg.mg;
+    head = `Set ${tg.set} is over`;
+    $('tgq').textContent = `${TG_TITLE[m.kind]}: ${m.who.join(' vs ')}`;
+    $('tgcat').textContent = TG_RULES[m.kind];
+    line(scoreLine());
+    note(m.who.includes(me) ? 'You are in the duel. Good luck.' : 'You are the crowd. Your votes decide this one.');
+    cont = 'Start the duel';
+  } else if (tg.phase === 'mg' || tg.phase === 'mgr') {
+    const m = tg.mg, shown = tg.phase === 'mgr', beat = tgBeat(room, tg, shown ? lr : round), duelist = m.who.includes(me), crowd = tgAll(tg).filter(p => !m.who.includes(p));
+    head = `${TG_TITLE[m.kind]} · round ${m.beat + 1}`;
+    $('tgcat').textContent = TG_RULES[m.kind];
+    const vote = who => who.forEach(p => body.append(tgOpt(p, pick === p ? 'pick' : '', false, () => tgSend(p))));
+    if (m.kind === 'wyr') {
+      $('tgq').textContent = duelist ? 'Which will the crowd pick?' : 'Would you rather…';
+      if (!shown) { body.append(tgOpt(beat.a, pick === 'a' ? 'pick' : '', false, () => tgSend('a'))); body.append(tgOpt(beat.b, pick === 'b' ? 'pick' : '', false, () => tgSend('b'))); }
+      else { const n = tgTally(lp, crowd); line(`A: ${beat.a} (${n.a || 0})`); line(`B: ${beat.b} (${n.b || 0})`); }
+    } else if (m.kind === 'likely') {
+      $('tgq').textContent = `Who is most likely to ${beat.prompt}?`;
+      if (!shown) { if (duelist) note('The crowd is judging you. Look innocent.'); else vote(m.who); }
+    } else if (m.kind === 'cah') {
+      $('tgq').textContent = beat.black;
+      const played = m.who.filter(p => answerOf(p) != null);
+      if (!shown) {
+        if (duelist) beat.hands[me].forEach(c => body.append(tgOpt(c, pick === c ? 'pick' : '', false, () => tgSend(c))));
+        else if (played.length < m.who.length) note('Waiting for the cards…');
+        else m.who.forEach(p => body.append(tgOpt(answerOf(p), pick === p ? 'pick' : '', false, () => tgSend(p))));
+      } else { const n = tgTally(lp, crowd); m.who.forEach(p => line(`${p}: “${lp[p] || '(nothing)'}” · ${n[p] || 0} votes`)); }
+    } else {
+      $('tgq').textContent = beat.q;
+      if (!shown) {
+        if (duelist) beat.options.forEach(o => body.append(tgOpt(o, pick === o ? 'pick' : '', false, () => tgSend(o))));
+        else { note('Mark a victim. Their wrong answer costs two candles.'); vote(m.who); }
+      } else { line('Answer: ' + beat.right); const n = tgTally(lp, crowd); m.who.forEach(p => line(`${p}: ${lp[p] === beat.right ? 'safe' : 'wrong'} · marked by ${n[p] || 0}`)); }
+    }
+    if (shown) {
+      m.who.forEach(p => line(`${p}: ${m.last[p] > 0 ? '+' : ''}${m.last[p]} · total ${m.pts[p]}`));
+      status = m.done ? `${m.losers.join(' and ')} will lose a heart.` : 'Not decided yet.';
+      cont = m.done ? 'Continue' : 'Next round';
+    } else status = waiting.length ? `Waiting on: ${waiting.join(', ')}` : '';
+  } else if (tg.phase === 'mgend') {
+    head = 'The duel is over';
+    $('tgq').textContent = `${tg.mg.losers.join(' and ')} lost a heart.`;
+    note(alive.length <= 1 ? 'Only one player is left standing.' : tgDead(tg).length >= 2 ? 'Two players are down. Speed round next.' : `On to set ${tg.set + 1}.`);
+    cont = alive.length <= 1 ? 'See the winner' : tgDead(tg).length >= 2 ? 'Start the speed round' : `Start set ${tg.set + 1}`;
+  } else if (tg.phase === 'speed' || tg.phase === 'speedr') {
+    const s = tg.speed, shown = tg.phase === 'speedr', q = tgQuestion(room, tg, shown ? lr : round), isIn = s.in.includes(me) || (shown && s.everyone.includes(me));
+    head = `Speed round · first to ${TG.goal} · ${TG.strikes} wrong and you are out`;
+    $('tgcat').textContent = q.cat; $('tgq').textContent = q.q;
+    if (!s.everyone.includes(me)) note('You are watching this one.');
+    for (const o of q.options) body.append(tgOpt(o, ((shown ? lp[me] : pick) === o ? 'pick ' : '') + (shown && o === q.right ? 'right' : ''), shown || !s.in.includes(me), () => tgSend(o)));
+    standings();
+    if (shown) { status = s.end ? (s.end.winner ? `${s.end.winner} takes it.` : `${s.end.tied.join(' and ')} are tied. Sudden death.`) : ''; cont = 'Continue'; }
+    else status = waiting.length ? `Waiting on: ${waiting.join(', ')}` : '';
+  } else if (tg.phase === 'sd' || tg.phase === 'sdr') {
+    const s = tg.sd, shown = tg.phase === 'sdr', w = tgWave(room, tg);
+    head = `Sudden death · ${s.who.join(' vs ')}`;
+    $('tgq').textContent = `${w.lo}  ←→  ${w.hi}`;
+    $('tgcat').textContent = w.giver ? `${w.giver} knows the target and gives one clue out loud. Slide to where you think it is.` : 'Nobody is left to give a clue, so fate decides.';
+    const track = barEl('div', 'tgtrack'), mark = barEl('i');
+    track.append(mark);
+    if (shown) { mark.style.left = s.last.target + '%'; body.append(track); s.who.forEach(p => line(`${p}: ${lp[p] ?? '–'} (off by ${s.last.dist[p] > 100 ? 'a mile' : s.last.dist[p]})`)); }
+    else if (me === w.giver) { mark.style.left = w.target + '%'; body.append(track); note('Only you can see this. Say one clue out loud.'); }
+    else if (s.who.includes(me)) {
+      const d = barEl('input'); d.type = 'range'; d.min = 0; d.max = 100; d.value = pick ?? tgDial; d.oninput = () => tgDial = +d.value;
+      body.append(d, tgOpt(pick == null ? 'Lock in' : 'Change my guess', '', false, () => tgSend(tgDial)));
+    } else note('Watch and heckle.');
+    if (shown) { status = s.winner ? `${s.winner} is closest.` : 'Dead heat. Go again.'; cont = 'Continue'; }
+    else status = waiting.length ? `Waiting on: ${waiting.join(', ')}` : '';
+  } else {
+    head = 'We have a winner';
+    $('tgq').textContent = `${tg.winner} wins the Gauntlet!`;
+    cont = 'Play again';
+  }
+  $('tghead').textContent = head;
+  $('tgstatus').textContent = status;
+  $('tgstatus').style.whiteSpace = 'pre-wrap';
+  $('tgreveal').hidden = !(host() && req.length && waiting.length);
+  $('tgnext').hidden = !(host() && cont);
+  $('tgnext').textContent = cont;
+  if (host() && req.length && !waiting.length) tgGo(false);
+}
+
+function tgGo(force){
+  const key = `${room}|${state.round}|${state.tg.phase}`;
+  if (!force && tgRan === key) return;
+  tgRan = key;
+  const picks = {};
+  for (const p of state.players) { const a = answerOf(p); if (a != null) picks[p] = a; }
+  const tg = tgReveal(room, state.tg, state.round, picks);
+  tg.last = {round: state.round, picks};
+  save({tg, round: state.round + 1});
+}
+$('tgreveal').onclick = () => tgGo(true);
+$('tgnext').onclick = () => state.tg.phase === 'won' ? start('gauntlet') : save({tg: tgAdvance(room, state.tg), round: state.round + 1});
+
 // Only Curtis starts games and rounds.
-function start(game){
+const MIX = ['wave', 'trivia', 'lyric', 'wyr', 'cah', 'likely', 'paranoia'];
+function start(game, mix){
+  if (game === 'mix') {
+    game = shuffled(MIX.filter(g => g !== state?.game), `${room}|mix|${(state?.round || 0) + 1}`)[0];
+    mix = true;
+  }
   const players = NAMES.filter(n => here[n]);
   if (players.length < 2) return alert('Wait for at least one more person to join.');
   if (game === 'cham' && players.length < 3) return alert('Chameleon needs at least 3 players.');
   if (game === 'bar' && players.length > 12) return alert('Barcadia seats 12 players at most. Someone will have to leave the room.');
   const turns = {...state?.turns, [game]: (state?.turns?.[game] || 0) + 1};
   const cah = game === 'cah' ? dealCah(players, state?.cah) : state?.cah || null;
-  send('state', {v: VERSION, game, players, turns, turn: turns[game], cah, camp: state?.camp || null, round: (state?.round || 0) + 1, revealed: false, guess: 50,
+  send('state', {v: VERSION, game, players, turns, turn: turns[game], cah, camp: state?.camp || null, tg: game === 'gauntlet' ? tgNew(players) : null, mix: !!mix, round: (state?.round || 0) + 1, revealed: false, guess: 50,
     total: state?.total || 0, crowns: state?.crowns || {}, wins: state?.wins || {}, scores: state?.scores || {}, songs: state?.songs || {}});
 }
 
@@ -1238,7 +1399,7 @@ if (new URLSearchParams(location.search).has('v') && NAMES.includes(sessionStora
   addEventListener('load', connect);
 }
 document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => b.classList.contains('closed') ? alert('Barcadia is still under construction. Hard hats on, back soon!') : start(b.dataset.game));
-$('next').onclick = () => { if (confirm('Start the next round for everyone?')) start(state.game); };
+$('next').onclick = () => { if (confirm('Start the next round for everyone?')) start(state.mix ? 'mix' : state.game); };
 $('menu').onclick = () => save({game: null});
 $('talk').onclick = () => { talkShown = !talkShown; render(); };
 $('chcard').onclick = () => { shown = !shown; render(); };
