@@ -124,3 +124,14 @@ test('a water tile marks its scene so the manatee can crush', () => {
   delete S.TILES.find(t => t.id === 'f').water;
   assert.ok(!S.drawScene(c, ROOM).water);
 });
+
+test('ordinary encounters get tougher in later chapters', () => {
+  const at = chapter => { const c = party(); c.chapter = chapter; c.path = ['a']; c.step = 1; return S.drawScene(c, ROOM).enemies[0]; };
+  assert.ok(at(5).hp > at(1).hp);
+  assert.ok(at(5).atk > at(1).atk);
+  assert.strictEqual(at(1).hp, 10);
+});
+test('boss stats are not scaled by chapter', () => {
+  const c = party(); c.chapter = 5; c.path = ['d']; c.step = 1;
+  assert.strictEqual(S.drawScene(c, ROOM).enemies[0].hp, 50);
+});

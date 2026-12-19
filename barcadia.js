@@ -257,9 +257,10 @@ function resolveRound(input, picks, seed, now){
 // ---- Campaign flow ----
 // Needs CHAPTERS, TILES, ENCOUNTERS, HAZARDS, EVENTS, LOOT, COMPLICATIONS (story and card files).
 const tileOf = camp => TILES.find(t => t.id === camp.path[camp.path.length - 1]);
-const scaleEnemies = (enemies, n) => enemies.map(e => {
-  const hp = Math.round(e.hp * (1 + 0.15 * Math.max(0, n - 4)));
-  return {...e, hp, maxHp: hp};
+// Bigger parties get tougher enemies; ordinary encounters also toughen by chapter (bosses are already tuned per chapter).
+const scaleEnemies = (enemies, n, chapter = 1) => enemies.map(e => {
+  const hp = Math.round(e.hp * (1 + 0.15 * Math.max(0, n - 4)) * (1 + 0.12 * (chapter - 1)));
+  return {...e, hp, maxHp: hp, atk: e.atk + Math.floor((chapter - 1) / 2)};
 });
 
 function pickScene(camp, room){
@@ -277,7 +278,7 @@ function pickScene(camp, room){
   const name = pool !== 'encounters' && roll(`${seed}|complication`, 6) === 1 ? 'complications' : pool;
   const deck = {encounters: ENCOUNTERS, hazards: HAZARDS, events: EVENTS, complications: COMPLICATIONS}[name];
   const card = from(name, deck), scene = {...card, tile: tile.id, text: `${tile.text} ${card.text}`};
-  if (scene.enemies) scene.enemies = scaleEnemies(card.enemies, n);
+  if (scene.enemies) scene.enemies = scaleEnemies(card.enemies, n, camp.chapter);
   return scene;
 }
 
